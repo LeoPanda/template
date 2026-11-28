@@ -12,8 +12,8 @@ description: "PHASE 3 完了ゲートにおいて基本設計書群を多角的�
 
 ---
 
-## 1. 入力ドキュメント
-監査対象として以下のドキュメントを読み込みます：
+## 1. 入力ドキュメント（2段階監査プロトコル / OPT-2）
+全ファイルの無条件フルロードを避け、まず機械的キー照合（`traceability_checker.py --mode design`、`grep -rn`）の結果を確認し、不一致・対象セクションのみを行範囲（`StartLine` / `EndLine`）限定 `read_file` で精査します：
 - `docs/設計書/Current/要件定義書.md`（選定されたシステム展開プロファイル: Profile A〜E）
 - `docs/設計書/Current/技術要件定義書.md`
 - `docs/設計書/Current/テーブルスキーマ定義書.md`

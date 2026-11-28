@@ -1,7 +1,7 @@
 {
   "name": "system-dev-pipeline",
-  "version": "3.1.0",
-  "description": "Antigravity環境におけるAI駆動システム開発ライフサイクル全自動化プラグイン V3.1.0（Live Invariant Probe・環境適応耐性スケルトン・起動時フェイルファスト・3ステージテスト体系統合）",
+  "version": "3.1.1",
+  "description": "Antigravity環境におけるAI駆動システム開発ライフサイクル全自動化プラグイン V3.1.1（Target Brief導入・architect設計書専任化・権限回避クローン禁止・Live Invariant Probe・3ステージテスト体系統合）",
   "author": "Antigravity Workflow Automation",
   "agents": [
     "conductor",

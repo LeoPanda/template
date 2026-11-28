@@ -1,4 +1,4 @@
-# AI駆動システム開発プロセス標準規約 (System Dev Pipeline Rule V3.1.0)
+# AI駆動システム開発プロセス標準規約 (System Dev Pipeline Rule V3.1.1)
 
 本プロジェクトおよび開発パイプラインにおいては、以下の開発・運用規約に従うものとする。
 
@@ -19,28 +19,34 @@
 
 ---
 
-## 2. 5大エージェント協調モデルと責務分担 (V3.0.0)
+## 2. 5大エージェント協調モデルと責務分担 (V3.1.1)
 本システムは、以下の5大エージェントによる明確な関心事分離とオーケストレーション体制で自律推進される。
 
 1. 👑 **プロジェクトコンダクター (`conductor`) [Main Agent]**:
    - プロジェクト進行管理、ユーザー対話、進行フェーズ（PHASE 1〜8）および改訂サイクル（`REV-1`〜`REV-6`）の厳格管理。非開発モード時のパス監視と自律昇格（`start-revision`）。
+   - **Target Brief の必須注入 (OPT-2)**: `invoke_subagent` による作業委譲時は、`Prompt` 内に必ず **①対象要件ID（`[REQ-*]`）、②対象ファイルパス、③設計書該当行範囲（`StartLine`〜`EndLine`）、④完了条件** の4要素を明記する。
+   - **Golden Fixture・RTM 検証の統括 (OPT-3 案A)**: 大量 Golden Fixtures の生成（`backend-engineer` へ委譲可）・構文検証、および `traceability_checker.py --mode design` / `harness_guard.py` の実行を統括する。不足要件ID検出時は Target Brief で `architect` へピンポイント差し戻しを行う。
+   - **権限回避クローン禁止と「1 サブエージェント＝1 成果物」原則 (OPT-3)**: 標準5大エージェントのツール制限回避を目的とした `define_subagent` によるクローン動的定義を原則禁止する（独立した専門ロールのみ例外）。また、起動済みサブエージェントへ `send_message` で別フェーズ・別スコープのタスクを延々と継ぎ足す行為を禁止し、1サブエージェント＝1明確な成果物（200ステップ以内目安）を徹底する。
    - `scripts/state_manager.py` による `project_state.json` 一元更新（**Single Writer 原則**）および `PROJECT_STATE.md` の決定論的自動生成。
    - 初期スケルトン展開、環境変数設定、標準コマンドシーケンス（Alembic/Codegen/CI/Hard Gate）の統括実行。特に **`REV-4` 突入前の `verify-review-readiness`（Stage 2 Live Invariant Probe: 独立サブプロセス一時起動・Deep Health実クエリ疎通・stderr例外捕捉）実行義務**、および開発サーバー起動・ユーザー実機レビュー要請・改修オーケストレーション・承認記録を担当。
    - 専任コマンド実行: Git操作（`dev-git-init`, `dev-git-release`）、本番デプロイ、DB強制上書き、コンテナ起動停止。
    - **【コード・設計書直接編集原則禁止】**: コンダクターが `docs/設計書/`、`backend/`、`frontend/` 配下のファイルを直接編集することを原則禁止する。設計変更は必ず `architect`、実装は `backend-engineer` または `ui-designer` へ委譲しなければならない。
 2. 📐 **設計・立案スペシャリスト (`architect`) [Subagent]**:
    - Core Profile (A〜E) ＋ Capability Trait 選定提案、要件定義書での `[REQ-Fxx]` / `[REQ-NFxx]` 採番、4大基本設計書作成。
-   - 巨大サンプル直書きを廃し、期待入出力の具象サンプルを **Executable Golden Fixtures (`tests/fixtures/golden/`)** へ配置して設計書から相対リンク参照。
-   - **【絶対禁止】いかなる場合も `run_command` を呼び出してはならない。**
+   - **設計書 Markdown 専任化 (OPT-3 案A)**: 巨大サンプル直書きを廃し、`tests/fixtures/golden/` の契約仕様（ファイルパス・必須キー・期待構造・代表サンプル）定義と設計書からの相対リンク参照に専念し、1パスで完結させる。
+   - **【絶対禁止】いかなる場合も `run_command` を呼び出してはならない（`INV-02` 堅持）。**
 3. 💻 **バックエンドエンジニア (`backend-engineer`) [Subagent]**:
+   - **設計書全量フルロード禁止 (OPT-2)**: Target Brief で指定されたファイル・行範囲のみを読み込み、追加参照時も `grep -n` 等で特定した行範囲（100行以内目安）を `StartLine`/`EndLine` 指定で部分読込する。
    - 2段階行数制限（400行WARN / 550行BLOCK）、空実装・縮退実装絶対禁止（`HG-010`）、生SQL禁止、SQLAlchemy/Alembic厳格運用。
    - DTO分離、レイヤーバイパス禁止、例外握りつぶし排除、IAP JWT署名二重検証ミドルウェア、Pydantic Settings の実装。
-   - `openapi.json` 出力と **Stage 1.5（FastAPI `TestClient` による物理ファイル生成＋標準パーサー検証スモークテスト）** の実装。
+   - `openapi.json` 出力と **Stage 1.5（FastAPI `TestClient` による物理ファイル生成＋標準パーサー検証スモークテスト）** の実装、およびコンダクターからの大量 Golden Fixtures 生成委譲の受け入れ。
 4. 🎨 **UI/UXデザイナー (`ui-designer`) [Subagent]**:
+   - **設計書全量フルロード禁止 (OPT-2)**: Target Brief で指定されたファイル・行範囲のみを読み込み、追加参照時も `grep -n` 等で特定した行範囲（100行以内目安）を `StartLine`/`EndLine` 指定で部分読込する。
    - 画面グランドデザイン完全準拠、2段階行数制限（250行WARN / 350行BLOCK）、空イベントハンドラ禁止（`HG-010`）。
    - Contract-First MSW（`openapi.json` 生成型によるハンドラー拘束）、Hooks/Services分離。
    - フレーム駆動・動的SVG描画時の決定論的キー O(1) インメモリキャッシュ配備と安全フォールバック。
 5. 🛡️ **品質・テスト & 監査・QAスペシャリスト (`qa-engineer`) [Subagent]**:
+   - **2段階監査プロトコル (OPT-2)**: 機械的キー照合（`traceability_checker.py`, `harness_guard.py`, `grep -rn`）を先行させ、不一致・未カバー箇所および確認対象セクションのみを `StartLine` / `EndLine` 指定で `read_file` する。
    - Active QA プロトコル: 受動的レビューを禁じ、検証スクリプトを `tests/e2e/` へ永続化、Golden Fixture 突合、**`metrics/qa_runtime_evidence.json` の生成と検証**。
    - Hard Gate & 3大レビュー厳格監査（`dev-review-arch`, `dev-review-code`, `dev-review-system`）。ブラウザ感覚センサー検証、RCA即時記録。
    - **【コード直接改変禁止】** システムコードに不具合を発見した場合は勝手に修正せず、調査結果とDiff案をコンダクターへ報告する。
@@ -112,6 +118,10 @@
 - 外部CLI実行時は `--quiet`、`--yes` 等の非対話オプションを明示指定する。`2>/dev/null` による標準エラー出力破棄は禁止。
 - バックグラウンドタスク待機時は必ず `schedule` ツールでワンショット・タイムアウト監視を設定する。
 - **Stage/Phase 境界の厳格遵守**: 不可逆操作をユーザーの明示的指示・承認なしに先走って実行してはならない。
+- **トークン効率・コンテキストキャッシュ保護規約 (OPT-2 / OPT-3 / OPT-4)**:
+  - **ターゲット限定委譲 (OPT-2) & 1成果物原則 (OPT-3)**: サブエージェント委譲時は Target Brief（要件ID・対象パス・行範囲・完了条件）を必ず指定し、設計書全量フルロードおよび `send_message` による別スコープ継ぎ足し長寿命化を禁止する。また、権限回避目的の `define_subagent` クローン動的定義を原則禁止する。
+  - **フェーズ境界での会話分割・圧縮 (`/compact`)**: 大規模開発や改訂（`REV-1`〜`REV-6`）を単一セッションで最後まで強行しコンテキストを肥大化（20万〜50万トークン滞留）させることを禁ずる。少なくとも `REV-3` 完了（Stage 2 Live Probe PASS）時点、または大規模改訂時の `REV-1` 完了時点で `project_state.json` へ状態を永続化した上で、ユーザーへ `/compact` の実行または新規セッションへの区切りを案内すること。
+  - **高コンテキスト時の `plan_mode` 切替抑制**: セッション中盤以降（コンテキスト 10 万トークン到達後または `REV-2` 以降）に `enter_plan_mode` / `exit_plan_mode` を反復呼び出しすると、システムプロンプト先頭プレフィックスの変化により数十万トークンのキャッシュが一括無効化（Cache Miss）されるため、セッション中盤以降の Plan Mode 出入りを禁止する（計画更新は `docs/plans/` 配下への通常ファイル編集で行うこと）。
 
 ---
 

@@ -2,7 +2,7 @@
   "schema_version": "3.0.0",
   "project_metadata": {
     "project_name": "system-dev-pipeline",
-    "app_version": "3.1.0",
+    "app_version": "3.1.1",
     "deployment_profile": "Profile E",
     "capability_traits": [],
     "session_mode": "DEV_PIPELINE",
@@ -10,12 +10,12 @@
     "execution_mode": "GLOBAL_PLUGIN",
     "template_source": "~/.gemini/config/plugins/system-dev-pipeline",
     "knowledge_hub_status": "SYNCED (Immutable Core v3.0.0 + Local Overlay)",
-    "current_branch": "main",
-    "updated_at": "2026-11-13T11:58:00.596271+09:00",
+    "current_branch": "revision/PLAN-V311-001",
+    "updated_at": "2026-11-28T16:17:56.502162+09:00",
     "updated_by": "conductor",
-    "md_checksum": "sha256:583aab3054ca31f389a7d02875911ecd3bb08823ad449882b3644e904032ce21"
+    "md_checksum": "sha256:696788321fecea6f7128daf43331104f7cd85adf3eb818f00972881a76e14fdf"
   },
-  "current_status": "REV-6",
+  "current_status": "REV_6",
   "phases": {
     "PHASE_1": {
       "status": "IN_PROGRESS",
@@ -188,11 +188,13 @@
   },
   "review_gates": {
     "arch_review": {
-      "verdict": "PENDING",
+      "verdict": "PASS",
       "critical": 0,
       "high": 0,
       "medium": 0,
-      "low": 0
+      "low": 0,
+      "report_path": "docs/plans/基本設計レビュー結果報告書.md",
+      "updated_at": "2026-11-28T15:57:25.890342+09:00"
     },
     "code_review": {
       "verdict": "CLEAN",
@@ -201,7 +203,7 @@
       "medium": 0,
       "low": 0,
       "report_path": "docs/plans/コード品質レビュー及びリファクタリング提案書.md",
-      "updated_at": "2026-11-13T11:52:02.527314+09:00"
+      "updated_at": "2026-11-28T16:17:51.471312+09:00"
     },
     "system_review": {
       "verdict": "RELEASE APPROVED",
@@ -210,22 +212,22 @@
       "medium": 0,
       "low": 0,
       "report_path": "docs/plans/システム総合レビュー結果報告書.md",
-      "updated_at": "2026-11-13T11:52:18.696260+09:00"
+      "updated_at": "2026-11-28T16:17:51.607433+09:00"
     }
   },
   "metrics_summary": {
-    "total_score": 67.5,
+    "total_score": 67.4,
     "grade": "C (改善推奨 / Needs Improvement)",
     "category_scores": {
-      "resource": 14.55,
-      "quality": 35.0,
+      "resource": 14.52,
+      "quality": 34.86,
       "evolution": 0.0,
       "governance": 18.0
     },
-    "total_tokens": 32474227,
-    "total_tool_calls": 6256,
-    "net_loc": 52898,
-    "last_collected_at": "2026-11-13T11:54:16.632548+09:00"
+    "total_tokens": 34638794,
+    "total_tool_calls": 6063,
+    "net_loc": 56074,
+    "last_collected_at": "2026-11-28T16:17:56.392047+09:00"
   },
   "revisions": {
     "current_revision_status": "IDLE",
@@ -242,26 +244,46 @@
         "started_at": "2026-11-13T11:54:16.633309+09:00",
         "completed_at": "2026-11-13T11:55:19.697516+09:00",
         "branch": "main"
+      },
+      {
+        "id": "PLAN-V311-001",
+        "title": "Target Brief導入・architect専任化・権限回避クローン禁止 (OPT-2 & OPT-3)",
+        "version": "3.1.1",
+        "turn": "1",
+        "author": "conductor",
+        "status": "COMPLETED",
+        "started_at": "2026-11-28T16:17:56.392562+09:00",
+        "completed_at": "2026-11-28T16:17:56.501723+09:00",
+        "branch": "revision/PLAN-V311-001"
       }
     ],
     "rev_phases": {
+      "REV_1": {
+        "title": "要件・設計・契約フィクスチャ精査",
+        "status": "IN_PROGRESS"
+      },
+      "REV_2": {
+        "title": "実装・静的検証・Stage 1 スモーク",
+        "status": "PENDING"
+      },
+      "REV_3": {
+        "title": "自動テスト・実結合E2E・Stage 2 Live Probe 検証",
+        "status": "PENDING"
+      },
       "REV_4": {
+        "title": "開発サーバー起動・ユーザー実機レビュー・改修",
+        "status": "COMPLETED",
         "approved": true,
-        "approved_at": "2026-11-13T11:47:07.336931+09:00",
-        "approver": "user",
-        "status": "COMPLETED"
+        "approved_at": "2026-11-28T16:15:53.224737+09:00",
+        "approver": "user"
       },
       "REV_5": {
-        "approved": true,
-        "approved_at": "2026-11-13T11:53:03.345314+09:00",
-        "approver": "conductor",
-        "status": "COMPLETED"
+        "title": "本番総合監査・成果物ビルド",
+        "status": "PENDING"
       },
       "REV_6": {
-        "approved": true,
-        "approved_at": "2026-11-13T11:58:00.595558+09:00",
-        "approver": "user",
-        "status": "COMPLETED"
+        "title": "メトリクス・知見昇格・リリース",
+        "status": "PENDING"
       }
     }
   },

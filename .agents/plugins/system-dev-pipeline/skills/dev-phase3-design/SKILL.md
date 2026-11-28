@@ -17,8 +17,9 @@ description: "PHASE 3 基本設計書の自動作成および基本設計レビ�
 
 ## 1. 担当設計書雛形の作成 & Executable Golden Fixtures 配置
 
-1. **Executable Golden Fixtures 配置 (`tests/fixtures/golden/`)**:
-   - 設計書本文への巨大サンプル直書き（トークン圧迫）を廃止し、期待入出力の具象サンプルを `tests/fixtures/golden/` 配下に実ファイル（例: `expected_output.json`, `expected_timeline.fcpxml`）として配置します。設計書からは相対リンクで参照します。
+1. **Executable Golden Fixtures 契約定義 & コンダクター検証統括 (OPT-3 案A)**:
+   - 設計書本文への巨大サンプル直書き（トークン圧迫）を廃止し、`architect` は期待入出力の契約仕様（ファイルパス・必須キー・期待構造・代表サンプル）を定義して設計書から `tests/fixtures/golden/` へ相対リンク参照させます。
+   - 大量の Golden Fixtures（`*.json` / `*.fcpxml` 等）の一括物理生成や構文検証コマンド、および `python3 scripts/traceability_checker.py --mode design` の実行は **👑 コンダクターの統括責務**（大量生成時は `backend-engineer` へ委譲可）とし、不足要件ID検出時は Target Brief で `architect` へピンポイント差し戻しを行います。
 2. **4大基本設計書と画面振る舞い契約の策定**:
    - `docs/設計書/Current/技術要件定義書.md`: プロファイル適合構成、2段階行数制限、型自動同期、Aware UTC規約、標準コマンドシーケンス
    - `docs/設計書/Current/テーブルスキーマ定義書.md`: 生SQL手動DDL絶対禁止、Alembic前提、Aware UTC、Mermaid ER図
@@ -33,8 +34,8 @@ description: "PHASE 3 基本設計書の自動作成および基本設計レビ�
 
 ## 2. 基本設計レビュー (`dev-review-arch`) ゲート連携と是正ループ
 
-1. 基本設計書および画面仕様書の作成完了後、コンダクターは 🛡️ `qa-engineer` に `dev-review-arch` を委譲します。
-2. 🛡️ `qa-engineer` は二層構造（定常コア9項目 ＋ プロファイル適合監査、`traceability_checker.py --mode design`）で監査し、`docs/plans/基本設計レビュー結果報告書.md` を作成します。
+1. 基本設計書および画面仕様書の作成完了後、コンダクターは `python3 scripts/traceability_checker.py --mode design` および Golden Fixture 構文検証を統括実行した上で、🛡️ `qa-engineer` に `dev-review-arch` を Target Brief で委譲します。
+2. 🛡️ `qa-engineer` は二層構造（定常コア9項目 ＋ プロファイル適合監査、2段階監査プロトコル）で監査し、`docs/plans/基本設計レビュー結果報告書.md` を作成します。
 3. **判定結果に応じたフロー**:
    - **`PASS` / `CONDITIONAL PASS`**: コンダクターは `python3 scripts/state_manager.py record-review --type arch --verdict PASS` を記録し、ユーザー承認を得て `python3 scripts/state_manager.py record-approval --phase PHASE_3` および `set-phase PHASE_4_IMPLEMENTATION` を実行して PHASE 4 へ進む。
    - **`REJECT`**: 📐 `architect` / 🎨 `ui-designer` へ是正が差し戻されます。指摘事項（250行制限未明記、生SQL残存、キャッシュ欠落、プロファイル不整合等）を修正し、再レビューを受けます。
