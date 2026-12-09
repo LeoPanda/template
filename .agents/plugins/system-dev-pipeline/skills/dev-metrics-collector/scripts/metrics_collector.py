@@ -26,6 +26,7 @@ from reporters import (
 )
 from scoring import calculate_12_metrics
 from metrics_types import MergedTranscriptData, SingleTranscriptSummary
+from workflow_parsers import WorkflowRunsParser
 
 
 def main() -> None:
@@ -85,6 +86,11 @@ def main() -> None:
             raw_summaries.append(summary)
 
     merged_transcript = merge_transcripts_data(raw_summaries)
+    wf_summary = WorkflowRunsParser().summarize(workspace_root)
+    merged_transcript.workflow_runs_count = wf_summary.runs_count
+    merged_transcript.workflow_agent_runs = wf_summary.agent_runs
+    merged_transcript.workflow_duration_sec = wf_summary.duration_sec
+    merged_transcript.subagent_delegation_count += wf_summary.agent_runs
 
     # 2. 成果物メトリクスの抽出
     artifacts_data = parse_workspace_artifacts(
@@ -140,6 +146,7 @@ def main() -> None:
         print(f"  ・{cat_name:<10}: {cat.weighted_score:>5.2f} / {cat.weight:>4.1f} 点 ({cat.score:>5.1f}点換算)")
     print("-" * 76)
     print(f"  ・通算セッション数: {merged_transcript.session_count} 回")
+    print(f"  ・Workflow実行回数: {merged_transcript.workflow_runs_count} 回 (Subagent計 {merged_transcript.workflow_agent_runs} 件)")
     print(f"  ・通算トークン消費: {merged_transcript.total_tokens_consumed:,} tokens")
     print(f"  ・ツール呼出総数  : {merged_transcript.tool_calls_total} 回")
     print(f"  ・正味開発規模(LOC): {artifacts_data.git_net_loc_added:,} 行")

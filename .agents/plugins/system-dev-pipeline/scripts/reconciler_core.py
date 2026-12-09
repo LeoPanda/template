@@ -20,19 +20,14 @@ JST = datetime.timezone(datetime.timedelta(hours=9))
 
 
 class KnowledgeHubReconciler:
-    def __init__(
-        self,
-        hub_dir: pathlib.Path,
-        manifest_path: pathlib.Path,
-        invariants_path: pathlib.Path,
-        plugin_root: pathlib.Path,
-    ):
-        self.hub_dir = hub_dir
-        self.manifest_path = manifest_path
-        self.invariants_path = invariants_path
-        self.plugin_root = plugin_root
+    def __init__(self, hub_dir: pathlib.Path, manifest_path: pathlib.Path, invariants_path: pathlib.Path, plugin_root: pathlib.Path):
+        self.hub_dir, self.manifest_path, self.invariants_path, self.plugin_root = hub_dir, manifest_path, invariants_path, plugin_root
         self.state_path = self.hub_dir / "LOCAL_HUB_STATE.json"
         self.overlay_rules_path = self.hub_dir / "overlay" / "LOCAL_FEEDBACK_RULES.md"
+        agy_rules_dir = os.environ.get("AGY_RULES_DIR")
+        rules_base = pathlib.Path(agy_rules_dir) if agy_rules_dir else (pathlib.Path.home() / ".gemini" / "config" / "rules")
+        self.autodiscovery_rules_path = rules_base / "LOCAL_FEEDBACK_RULES.md"
+        self.BYTE_WARN_LIMIT, self.BYTE_BLOCK_LIMIT = 20000, 23500
 
     def _now_iso(self) -> str:
         return datetime.datetime.now(JST).isoformat(timespec="seconds")
@@ -40,10 +35,10 @@ class KnowledgeHubReconciler:
     def _get_core_version(self) -> str:
         if self.manifest_path.exists():
             try:
-                return json.loads(self.manifest_path.read_text(encoding="utf-8")).get("version", "2.5.0")
+                return json.loads(self.manifest_path.read_text(encoding="utf-8")).get("version", "3.1.2")
             except (json.JSONDecodeError, OSError):
                 pass
-        return "2.5.0"
+        return "3.1.2"
 
     def _resolve_claim_file(self, claim_path_str: str) -> Optional[pathlib.Path]:
         src = pathlib.Path(claim_path_str)
@@ -68,10 +63,16 @@ class KnowledgeHubReconciler:
         if not self.overlay_rules_path.exists():
             header = (
                 "# 環境共通 ローカルオーバーレイ規約 (LOCAL_FEEDBACK_RULES)\n\n"
-                "> 本ファイルは Central Knowledge Hub の有効原票からクリーン再生成される拡張規約層（上限80行）です。\n\n"
+                "> 本ファイルは Central Knowledge Hub の有効原票からクリーン再生成される拡張規約層（上限80行 / 23,500 bytes）です。\n\n"
                 "現在、ローカルオーバーレイに適用中の追加規約はありません（すべて公式 Immutable Core に統合済みです）。\n"
             )
             self.overlay_rules_path.write_text(header, encoding="utf-8")
+            self._sync_autodiscovery_rules(header)
+
+    def _sync_autodiscovery_rules(self, content: str) -> None:
+        """Antigravity 自動探索パス (~/.gemini/config/rules/LOCAL_FEEDBACK_RULES.md) へ同期出力"""
+        self.autodiscovery_rules_path.parent.mkdir(parents=True, exist_ok=True)
+        self.autodiscovery_rules_path.write_text(content, encoding="utf-8")
 
     def parse_claim(self, md_path: pathlib.Path) -> Dict[str, Any]:
         """Claim Markdown からメタデータとルール箇条書きを抽出"""
@@ -180,30 +181,27 @@ class KnowledgeHubReconciler:
             print(f"⚠️ [Warning] LOCAL_FEEDBACK_RULES.md が 80行バジェットを超過しています ({len(lines)}行)。", file=sys.stderr)
             lines = lines[:79] + ["- (※行数上限80行到達のため以降省略。要Core昇格コンパイル)"]
 
-        self.overlay_rules_path.write_text("\n".join(lines).rstrip() + "\n", encoding="utf-8")
+        content = "\n".join(lines).rstrip() + "\n"
+        self.overlay_rules_path.write_text(content, encoding="utf-8")
+        self._sync_autodiscovery_rules(content)
         state.update({"base_core_version": core_ver, "last_reconciled_at": now_iso, "active_overlay_claims": new_active_list})
         self.state_path.write_text(json.dumps(state, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
-        print(f"✅ [Rebuild Overlay] active_claims ({len(claims_meta)}件) から LOCAL_FEEDBACK_RULES.md ({len(lines)}行) をクリーン再生成しました。")
+        print(f"✅ [Rebuild Overlay] active_claims ({len(claims_meta)}件) から LOCAL_FEEDBACK_RULES.md ({len(lines)}行) を再生成し、{self.autodiscovery_rules_path} へ同期しました。")
 
     def run_status(self) -> None:
         """状態診断レポートの出力"""
         self.init_hub()
         manifest = json.loads(self.manifest_path.read_text(encoding="utf-8")) if self.manifest_path.exists() else {}
         state = json.loads(self.state_path.read_text(encoding="utf-8")) if self.state_path.exists() else {}
-
-        counts = {sub: len(list((self.hub_dir / sub).glob("*.md"))) for sub in [
-            "inbox", "pending_approval", "active_claims", "archive/upstreamed", "suspended", "rejected"
-        ]}
         overlay_lines = len(self.overlay_rules_path.read_text(encoding="utf-8").splitlines()) if self.overlay_rules_path.exists() else 0
-
         print("=" * 76 + "\n📊 [Central Knowledge Hub & Reconciler] 状態診断レポート\n" + "=" * 76)
-        print(f"  ・Immutable Core Version : {manifest.get('version', 'unknown')} (吸収済パターン: {len(manifest.get('absorbed_patterns', []))}件)")
+        print(f"  ・Immutable Core Version : {manifest.get('version', 'unknown')} (吸収済: {len(manifest.get('absorbed_patterns', []))}件)")
         print(f"  ・Hub Base Core Version  : {state.get('base_core_version', 'unknown')}")
-        print(f"  ・Local Overlay 行数     : {overlay_lines} / 80 行 ({self.overlay_rules_path})\n" + "-" * 76)
+        print(f"  ・Local Overlay 行数     : {overlay_lines} / 80 行 ({self.autodiscovery_rules_path})\n" + "-" * 76)
         for label, sub in [
             ("📥 inbox/ (未監査原票)", "inbox"), ("🗂️ pending_approval/ (承認・裁定待)", "pending_approval"),
             ("🧩 active_claims/ (Overlay適用中)", "active_claims"), ("📦 archive/upstreamed/ (Core吸収済)", "archive/upstreamed"),
-            ("⏸️ suspended/ (仕様衝突保留)", "suspended"), ("🚫 rejected/ (監査棄却履歴)", "rejected")
+            ("⏸️ suspended/ (仕様衝突保留)", "suspended"), ("🚫 rejected/ (監査棄却履歴)", "rejected"),
         ]:
             files = sorted((self.hub_dir / sub).glob("*.md"))
             print(f"  {label:<38}: {len(files)} 件")
@@ -311,99 +309,85 @@ class KnowledgeHubReconciler:
         self.rebuild_overlay()
 
     def audit_budget(self) -> None:
-        """純度・行数バジェットの機械的検証 (New Gate 4)"""
+        """純度・行数・バイト数バジェットの機械的検証 (New Gate 4)"""
         self.init_hub()
-        errors: List[str] = []
-        checked = 0
+        errors, warnings, checked = [], [], 0
 
-        def check_file(p: pathlib.Path, limit: int, check_pat_id: bool = True) -> None:
+        def check_file(p: pathlib.Path, limit: int, check_pat_id: bool = True, check_bytes: bool = False) -> None:
             nonlocal checked
             if not p.exists():
                 return
             checked += 1
-            lines = p.read_text(encoding="utf-8").splitlines()
+            raw = p.read_text(encoding="utf-8")
+            lines = raw.splitlines()
             rel = p.relative_to(self.plugin_root) if p.is_relative_to(self.plugin_root) else p
             if len(lines) > limit:
                 errors.append(f"[Budget Exceeded] {rel}: {len(lines)} 行 (上限 {limit} 行)")
+            if check_bytes:
+                bsize = len(raw.encode("utf-8"))
+                if bsize > self.BYTE_BLOCK_LIMIT:
+                    errors.append(f"[Byte Budget BLOCK] {rel}: {bsize} bytes (上限 {self.BYTE_BLOCK_LIMIT} bytes)")
+                elif bsize > self.BYTE_WARN_LIMIT:
+                    warnings.append(f"[Byte Budget WARN] {rel}: {bsize} bytes (警告閾値 {self.BYTE_WARN_LIMIT} bytes 超過)")
             if check_pat_id:
                 for idx, ln in enumerate(lines, 1):
                     if re.search(r'\bPAT-[A-Z]+-\d{3}\b', ln) or re.search(r'\bCLAIM-\d{8}-[A-Za-z0-9_-]+\b', ln):
-                        errors.append(f"[Lineage Impurity] {rel}:{idx} に特定の履歴IDが混入しています: {ln.strip()}")
+                        errors.append(f"[Lineage Impurity] {rel}:{idx} に履歴IDが混入: {ln.strip()}")
 
-        check_file(self.plugin_root / "rules" / "AGENTS.md", 220, True)
+        check_file(self.plugin_root / "rules" / "AGENTS.md", 260, True, check_bytes=True)
         for ap in sorted((self.plugin_root / "agents").glob("*.md")):
             check_file(ap, 120, True)
         for sp in sorted((self.plugin_root / "skills").glob("*/SKILL.md")):
             check_file(sp, 120, True)
-        if self.overlay_rules_path.exists():
-            check_file(self.overlay_rules_path, 80, True)
-
+        for rp in (self.overlay_rules_path, self.autodiscovery_rules_path):
+            if rp.exists():
+                check_file(rp, 80, True, check_bytes=True)
         for pp in sorted((self.plugin_root / "skills").glob("*/PURPOSE.md")):
-            errors.append(f"[Deprecated File] 廃止された個別 PURPOSE.md が残存しています: {pp.relative_to(self.plugin_root)}")
+            errors.append(f"[Deprecated File] 廃止された PURPOSE.md が残存: {pp.relative_to(self.plugin_root)}")
 
+        for w in warnings:
+            print(f"⚠️ {w}", file=sys.stderr)
         if errors:
-            print("🚨 [New Gate 4: 純度・絶対行数バジェット監査 FAIL]", file=sys.stderr)
+            print("🚨 [New Gate 4: 純度・行数・バイト数バジェット監査 FAIL]", file=sys.stderr)
             for e in errors:
                 print(f"  - {e}", file=sys.stderr)
             sys.exit(1)
-        print(f"✅ [New Gate 4: 純度・絶対行数バジェット監査 PASS] 全 {checked} ファイルが上限行数以内かつ履歴ID混入ゼロです。")
+        print(f"✅ [New Gate 4: 純度・行数・バイト数バジェット監査 PASS] 全 {checked} ファイルが上限以内です。")
 
     def export_claims(self, dest_dir: pathlib.Path) -> None:
         """未吸収原票のエクスポート"""
         self.init_hub()
         dest_dir.mkdir(parents=True, exist_ok=True)
-        count = sum(
-            shutil.copy(cp, dest_dir / cp.name) is not None
-            for sub in ("active_claims", "inbox")
-            for cp in (self.hub_dir / sub).glob("CLAIM-*.md")
-        )
+        count = sum(shutil.copy(cp, dest_dir / cp.name) is not None for sub in ("active_claims", "inbox") for cp in (self.hub_dir / sub).glob("CLAIM-*.md"))
         print(f"📤 [Export Claims] 計 {count} 件の未吸収知見原票を {dest_dir} へエクスポートしました。")
-
 
 def main() -> None:
     parser = argparse.ArgumentParser(description="Central Knowledge Hub Reconciler")
     parser.add_argument("--hub-dir", type=str, default=os.environ.get("KNOWLEDGE_HUB_DIR", str(pathlib.Path.home() / ".gemini" / "knowledge-hub")))
     parser.add_argument("--plugin-root", type=str, default=str(pathlib.Path(__file__).resolve().parent.parent))
-
     subparsers = parser.add_subparsers(dest="command")
     for cmd_name in ("init-hub", "rebuild-overlay", "status", "upgrade", "audit-budget"):
         subparsers.add_parser(cmd_name)
-
-    p_act = subparsers.add_parser("activate-claim")
-    p_act.add_argument("claim", type=str, help="Claim file path or ID")
-
-    p_rej = subparsers.add_parser("reject-claim")
-    p_rej.add_argument("claim", type=str, help="Claim file path or ID")
-    p_rej.add_argument("reason", type=str, nargs="?", default="Rejected by Semantic Auditor")
-
-    p_exp = subparsers.add_parser("export-claims")
-    p_exp.add_argument("dest", type=str, nargs="?", default="./exported-claims")
-
+    p_act = subparsers.add_parser("activate-claim"); p_act.add_argument("claim", type=str)
+    p_rej = subparsers.add_parser("reject-claim"); p_rej.add_argument("claim", type=str); p_rej.add_argument("reason", type=str, nargs="?", default="Rejected by Semantic Auditor")
+    p_exp = subparsers.add_parser("export-claims"); p_exp.add_argument("dest", type=str, nargs="?", default="./exported-claims")
     args = parser.parse_args()
     hub_dir, plugin_root = pathlib.Path(args.hub_dir), pathlib.Path(args.plugin_root)
-    reconciler = KnowledgeHubReconciler(hub_dir, plugin_root / "PIPELINE_MANIFEST.json", plugin_root / "rules" / "CORE_INVARIANTS.md", plugin_root)
-
+    inv_path = plugin_root / "rules" / "CORE_INVARIANTS.md"
+    if not inv_path.exists():
+        inv_path = plugin_root / "rules" / "AGENTS.md"
+    reconciler = KnowledgeHubReconciler(hub_dir, plugin_root / "PIPELINE_MANIFEST.json", inv_path, plugin_root)
     cmd = args.command or "status"
-    if cmd == "init-hub":
-        reconciler.init_hub()
-        print(f"✅ Knowledge Hub ({hub_dir}) を初期化しました。")
-    elif cmd == "rebuild-overlay":
-        reconciler.rebuild_overlay()
-    elif cmd == "status":
-        reconciler.run_status()
-    elif cmd == "upgrade":
-        print("🔄 [Upgrade Reconciler] 新 Immutable Core の PIPELINE_MANIFEST.json と Local Hub を照合しています...")
-        reconciler.run_upgrade()
-    elif cmd == "activate-claim":
-        reconciler.activate_claim(args.claim)
-    elif cmd == "reject-claim":
-        reconciler.reject_claim(args.claim, args.reason)
-    elif cmd == "audit-budget":
-        reconciler.audit_budget()
-    elif cmd == "export-claims":
-        reconciler.export_claims(pathlib.Path(args.dest))
-    else:
-        parser.print_help()
+    dispatch = {
+        "init-hub": lambda: (reconciler.init_hub(), print(f"✅ Knowledge Hub ({hub_dir}) を初期化しました。")),
+        "rebuild-overlay": reconciler.rebuild_overlay, "status": reconciler.run_status,
+        "upgrade": lambda: (print("🔄 [Upgrade Reconciler] 新 Immutable Core と照合しています..."), reconciler.run_upgrade()),
+        "activate-claim": lambda: reconciler.activate_claim(args.claim),
+        "reject-claim": lambda: reconciler.reject_claim(args.claim, args.reason),
+        "audit-budget": reconciler.audit_budget,
+        "export-claims": lambda: reconciler.export_claims(pathlib.Path(args.dest)),
+    }
+    dispatch[cmd]() if cmd in dispatch else parser.print_help()
 
 
 if __name__ == "__main__":

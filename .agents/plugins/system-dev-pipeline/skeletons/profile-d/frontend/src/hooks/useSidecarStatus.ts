@@ -30,7 +30,7 @@ export const useSidecarStatus = () => {
         }
 
         // ヘルスチェック
-        const health = await apiClient.get<{ status: string }>('/api/internal/health');
+        const health = await apiClient.get<{ status: string }>('/api/health?deep=true');
         if (health.status === 'ok') {
           setIsConnected(true);
         }

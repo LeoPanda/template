@@ -13,7 +13,8 @@ description: "PHASE 8 において Tier 2 汎用Wikiパターンから行番号�
 
 ## 1. 入力情報
 - `./wiki/patterns/universal/` 配下の汎用知見パターン群（Tier 2、未昇格のもの）
-- 現行のパイプライン資産（`rules/AGENTS.md`, `rules/CORE_INVARIANTS.md`, `skills/*/SKILL.md`）
+- 現行のパイプライン資産（`rules/AGENTS.md`, `skills/*/SKILL.md`）
+- ※個人の簡易設定学習は Antigravity 標準 `/learn` に委ね、本スキルはプロジェクト横断の Tier 2 標準化知見原票 (`CLAIM-*.md`) のみを扱う。
 - `PROJECT_STATE.md`（プロジェクト名、選定プロファイル、`EXECUTION_MODE`）
 
 ---

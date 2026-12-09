@@ -30,7 +30,7 @@ description: "PHASE 7 本番リリースフェーズ。システム総合レビ�
 
 ### 2. システム総合レビュー (`dev-review-system`) ゲートの通過確認
 - 手順書作成後、コンダクターは 🛡️ `qa-engineer` に `dev-review-system` を委譲します。
-- 🛡️ `qa-engineer` は平文シークレットゼロ、本番モック排除二重防御 (`VITE_ENABLE_MOCK=false`)、Profile A の正規スーパーバイザー起動保証 (`exec litestream replicate -config ... -exec "<cmd>"` / `litestream run` 排除)、非root実行、起動時Alembic保証、内部ヘルスチェック (`/api/internal/health`, `/api/internal/litestream`)、IAM/IAPポリシー、ロールバック手順の完全性を監査し、`docs/plans/システム総合レビュー結果報告書.md` を出力します。
+- 🛡️ `qa-engineer` は平文シークレットゼロ、本番モック排除二重防御 (`VITE_ENABLE_MOCK=false`)、Profile A の正規スーパーバイザー起動保証 (`exec litestream replicate -config ... -exec "<cmd>"` / `litestream run` 排除)、非root実行、起動時Alembic保証、内部ヘルスチェック (`/api/health?deep=true`, `/api/internal/litestream`)、IAM/IAPポリシー、ロールバック手順の完全性を監査し、`docs/plans/システム総合レビュー結果報告書.md` を出力します。
 - **進行前提条件**:
   - 判定が **`RELEASE APPROVED`** であることを確認してください。
   - `RELEASE BLOCKED` の場合はデプロイを即時停止し、指摘されたセキュリティ・稼働課題を解消するまで進行してはなりません。
@@ -51,9 +51,9 @@ description: "PHASE 7 本番リリースフェーズ。システム総合レビ�
   1. 認証の `IAM` および `IAP` が双方有効化されているか（Profile A）。
   2. Context-aware アクセスポリシー画面にて `Principal` 列に対象アクセスユーザー（メールアドレス）が正しく付与されているか。
   3. `AllUsers` アクセス権が適切に削除されているか。
-  4. 内部監視エンドポイント `/api/internal/health` および `/api/internal/litestream` への疎通確認。
+  4. 内部監視エンドポイント `/api/health?deep=true` および `/api/internal/litestream` への疎通確認。
   5. Litestream の初回レプリケーション完了および同期ラグの正常性確認。
 - 本番公開URLでの画面疎通テストおよび主要機能の動作検証を実施してください。
 
 ### 6. 状態更新と報告
-- 本番URL、リビジョンID、Litestream同期状態、セキュリティ監査結果を確認し、`python3 scripts/state_manager.py set-phase PHASE_8_EVOLUTION` を実行してユーザーへ本番稼働確認の承認を要請してください。
+- 本番URL、リビジョンID、Litestream同期状態、セキュリティ監査結果を確認し、`python3 scripts/state_manager.py set-phase PHASE_8_EVOLUTION` を実行してユーザーへ本番稼働確認の承認を要請してください。定期監視が必要な場合は `automation`（`sidecar.json` / `schedule`）を設定してください。

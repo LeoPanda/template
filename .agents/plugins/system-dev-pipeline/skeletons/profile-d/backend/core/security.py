@@ -9,7 +9,7 @@ class SessionTokenAuthMiddleware(BaseHTTPMiddleware):
     """
     async def dispatch(self, request: Request, call_next):
         # ヘルスチェックおよびドキュメントはバイパス可能
-        if request.url.path in ["/api/internal/health", "/docs", "/openapi.json"]:
+        if request.url.path in ["/api/health", "/docs", "/openapi.json"]:
             return await call_next(request)
 
         token = request.headers.get("X-App-Session-Token")

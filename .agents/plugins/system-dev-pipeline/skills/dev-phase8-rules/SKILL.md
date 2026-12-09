@@ -35,11 +35,11 @@ description: "PHASE 8 メトリクス集計、標準化知見原票 (CLAIM-*.md)
 
 ### 3. 3段階意味的整合性監査（新・複合検証ゲート）の実行
 🛡️ `qa-engineer`（Semantic Auditor）へ投函された原票の3段階監査（4大関門）を委譲します：
-- **New Gate 1 (Invariants)**: `rules/CORE_INVARIANTS.md`（INV-01〜10）への違反が 0 件であること（違反時は即座に `pipeline-reconciler.sh --reject-claim` で `rejected/` へ移動）。
+- **New Gate 1 (Invariants)**: `rules/AGENTS.md` のコア不変原則（`INV-01`〜`INV-10`）への違反が 0 件であること（違反時は即座に `pipeline-reconciler.sh --reject-claim` で `rejected/` へ移動）。
 - **New Gate 2 (4分類相互矛盾監査)**: 既存 Core / Overlay / 他原票との関係を `EQUIVALENT`（重複）、`SUBSUMPTION`（包含統合）、`SCOPED_BRANCH`（条件分岐）、`TRUE_CONTRADICTION`（真の矛盾）で判定。
 - **New Gate 3 (過剰適合排除 & アンカー実在)**: 固有名詞混入ゼロ、統合先ファイル・セクション見出しの実在確認。
-- **New Gate 4 (純度 & 絶対行数バジェット)**: `pipeline-reconciler.sh --audit-budget` による履歴ID混入ゼロ・絶対行数上限遵守確認。
-- ※ なお、`/schedule` バックグラウンド定期起動時は人間入力待ちを行わず、`pending_approval/REVIEW-*.md` に監査結果を出力して通知終了します。
+- **New Gate 4 (純度 & 絶対行数・バイトバジェット)**: `pipeline-reconciler.sh --audit-budget` による履歴ID混入ゼロ・行数および 20KB/23.5KB バイト上限遵守確認。
+- ※ なお、`automation`（`sidecar.json` / `schedule`）によるバックグラウンド定期起動時は人間入力待ちを行わず、`pending_approval/REVIEW-*.md` に監査結果を出力して通知終了します。
 
 ### 4. `ask_question` モーダル承認ゲートと Local Overlay クリーン再生成
 対話セッション中（インライン起動時）、コンダクターは `./TEMPLATE_PROMOTIONS.md` と統合プレビューを提示し、**`ask_question` ツール（選択式UIモーダル）** でユーザーの決裁を仰ぎます：
@@ -48,7 +48,7 @@ description: "PHASE 8 メトリクス集計、標準化知見原票 (CLAIM-*.md)
 2. **矛盾・重複検出時（`TRUE_CONTRADICTION` 等）**:
    - `(Recommended) 適用スコープ条件（対象Profile等）を分岐させて両立させる` / `新知見で上書きする` / `既存ルールを維持し棄却する`
 3. **承認後の反映ルーティング（Immutable Core 保護）**:
-   - **`GLOBAL_PLUGIN` モード（通常案件）**: 公式プラグイン（Immutable Core）は1バイトも書き換えず、`pipeline-reconciler.sh --activate-claim <CLAIM>` を実行して `active_claims/` へ登録し、`~/.gemini/knowledge-hub/overlay/LOCAL_FEEDBACK_RULES.md`（上限80行）をクリーン再生成します。これにより次案件から即座に知見が有効化されます。
+   - **`GLOBAL_PLUGIN` モード（通常案件）**: 公式プラグイン（Immutable Core）は1バイトも書き換えず、`pipeline-reconciler.sh --activate-claim <CLAIM>` を実行して `active_claims/` へ登録し、`~/.gemini/config/rules/LOCAL_FEEDBACK_RULES.md`（原本: `~/.gemini/knowledge-hub/overlay/LOCAL_FEEDBACK_RULES.md`、上限80行 / 23.5KB）をクリーン再生成します。これにより次案件から即座に知見が有効化されます。
    - **`LOCAL_STANDALONE` モード（パイプライン正本改訂時）**: ローカルの `.agents/plugins/system-dev-pipeline/` へインプレース統合し、`PIPELINE_MANIFEST.json` と `FEEDBACK_LEDGER.md` を更新します。
 
 ### 5. GitHub本番リリースおよび開発ブランチ刷新 (`dev-git-release`)

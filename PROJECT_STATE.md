@@ -1,18 +1,18 @@
 # プロジェクト進行状態管理票 (PROJECT_STATE)
 
 - **プロジェクト名**: system-dev-pipeline
-- **現在のステータス**: REV_6
-- **システム展開プロファイル**:
-  - 第1層 (定常コア): Universal Core Specifications (Anti-God Component 250行制限 / 型同期 / Pydantic Settings / Aware UTC / CI / 構造化ログ / モック制御 / グランドデザイン) 適用中
+- **現在のステータス**: PRODUCTION_ACTIVE
+- **システム展開プロファイル (2.5層)**:
+  - 第1層 (定常コア): AGENTS.md §4.1 準拠 (2段階行数制限 FE 250/350・BE 400/550 / 型同期 / Pydantic Settings / Aware UTC / CI / モック制御)
   - 第2層 (展開プロファイル): Profile E
 - **モック動作モード (MOCK_MODE)**: DISABLED
 - **セッション動作モード (SESSION_MODE)**: DEV_PIPELINE
-- **現行バージョン**: v3.1.1
+- **現行バージョン**: v3.1.2
 - **EXECUTION_MODE**: GLOBAL_PLUGIN
 - **TEMPLATE_SOURCE**: ~/.gemini/config/plugins/system-dev-pipeline
 - **Knowledge Hub 連携状態**: SYNCED (Immutable Core v3.0.0 + Local Overlay)
-- **現在の作業ブランチ**: revision/PLAN-V311-001
-- **最終更新日時**: 2026-11-28T16:17:56.502162+09:00
+- **現在の作業ブランチ**: revision/PLAN-V312-001
+- **最終更新日時**: 2026-12-09T12:59:39.974287+09:00
 - **最終更新者**: 👑 プロジェクトコンダクター (conductor)
 
 ---
@@ -50,16 +50,16 @@
 ---
 
 ## 2. プロジェクト定量メトリクスサマリ (最新集計)
-- **総合健全性スコア**: 67.4 点
+- **総合健全性スコア**: 66.7 点
 - **総合品質グレード**: C (改善推奨 / Needs Improvement)
 - **カテゴリ別スコア**:
-  - リソース効率: 14.52 / 25.0 点
+  - リソース効率: 13.84 / 25.0 点
   - 品質・堅牢性: 34.86 / 35.0 点
   - ナレッジ進化: 0.0 / 15.0 点
   - ガバナンス  : 18.0 / 25.0 点
-- **通算トークン消費**: 34638794 tokens
-- **通算ツール呼出数**: 6063 回
-- **正味開発規模(LOC)**: 56074 行
+- **通算トークン消費**: 39360144 tokens
+- **通算ツール呼出数**: 6692 回
+- **正味開発規模(LOC)**: 57131 行
 - **成果物リンク**:
   - [総合健全性診断レポート](./metrics/system_health_report.md)
   - [開発フェーズ推移レポート](./metrics/development_phase_report.md)
@@ -77,6 +77,7 @@
 | :--- | :--- | :--- | :--- | :--- | :--- | :--- |
 | PLAN-V310-001 | 3.1.0 | 1 | COMPLETED | conductor | Live Invariant Probe・環境適応耐性の標準化と3ステージ体系統合 | 2026-11-13T11:55:19.697516+09:00 |
 | PLAN-V311-001 | 3.1.1 | 1 | COMPLETED | conductor | Target Brief導入・architect専任化・権限回避クローン禁止 (OPT-2 & OPT-3) | 2026-11-28T16:17:56.501723+09:00 |
+| PLAN-V312-001 | 3.1.2 | 1 | COMPLETED | conductor | Antigravity新機能統合・ハーネス整合性確立・SSOTスリム化 | 2026-12-09T12:59:39.873792+09:00 |
 
 ---
 

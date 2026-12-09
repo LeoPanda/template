@@ -351,42 +351,24 @@ def parse_workspace_artifacts(workspace_root: Path, retroactive_mode: bool = Fal
             pass
     # 3. Git 履歴解析
     try:
-        res_commits = subprocess.run(
-            ["git", "rev-list", "--count", "HEAD"],
-            cwd=str(workspace_root), capture_output=True, text=True, check=False,
-        )
+        res_commits = subprocess.run(["git", "rev-list", "--count", "HEAD"], cwd=str(workspace_root), capture_output=True, text=True, check=False)
         if res_commits.returncode == 0 and res_commits.stdout.strip():
             metrics.git_commit_count = int(res_commits.stdout.strip())
-
-        res_dates = subprocess.run(
-            ["git", "log", "--format=%ad", "--date=iso-strict"],
-            cwd=str(workspace_root), capture_output=True, text=True, check=False,
-        )
+        res_dates = subprocess.run(["git", "log", "--format=%ad", "--date=iso-strict"], cwd=str(workspace_root), capture_output=True, text=True, check=False)
         if res_dates.returncode == 0 and res_dates.stdout.strip():
             lines = res_dates.stdout.strip().splitlines()
-            metrics.git_latest_commit_date = lines[0]
-            metrics.git_first_commit_date = lines[-1]
+            metrics.git_latest_commit_date, metrics.git_first_commit_date = lines[0], lines[-1]
             try:
-                d_latest = datetime.datetime.fromisoformat(lines[0])
-                d_first = datetime.datetime.fromisoformat(lines[-1])
-                metrics.git_total_dev_days = max((d_latest - d_first).days, 1)
+                metrics.git_total_dev_days = max((datetime.datetime.fromisoformat(lines[0]) - datetime.datetime.fromisoformat(lines[-1])).days, 1)
             except ValueError:
                 pass
-
-        # 空ツリーハッシュとの差分による全履歴通算LOC
-        res_diff = subprocess.run(
-            ["git", "diff", "--shortstat", "4b825dc642cb6eb9a060e54bf8d69288fbee4904", "HEAD"],
-            cwd=str(workspace_root), capture_output=True, text=True, check=False,
-        )
+        res_diff = subprocess.run(["git", "diff", "--shortstat", "4b825dc642cb6eb9a060e54bf8d69288fbee4904", "HEAD"], cwd=str(workspace_root), capture_output=True, text=True, check=False)
         if res_diff.returncode == 0 and res_diff.stdout.strip():
             m = re.search(r"(\d+)\s+insertion", res_diff.stdout)
             if m:
                 metrics.git_net_loc_added = int(m.group(1))
         elif not retroactive_mode:
-            res_short = subprocess.run(
-                ["git", "diff", "--shortstat", "HEAD~1..HEAD"],
-                cwd=str(workspace_root), capture_output=True, text=True, check=False,
-            )
+            res_short = subprocess.run(["git", "diff", "--shortstat", "HEAD~1..HEAD"], cwd=str(workspace_root), capture_output=True, text=True, check=False)
             if res_short.returncode == 0 and res_short.stdout.strip():
                 m = re.search(r"(\d+)\s+insertion", res_short.stdout)
                 if m:

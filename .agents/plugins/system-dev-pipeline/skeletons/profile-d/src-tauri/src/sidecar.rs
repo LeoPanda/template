@@ -53,7 +53,7 @@ pub async fn wait_for_health(port: u16, max_retries: u32) -> bool {
         .build()
         .unwrap();
 
-    let health_url = format!("http://127.0.0.1:{}/api/internal/health", port);
+    let health_url = format!("http://127.0.0.1:{}/api/health?deep=true", port);
 
     for i in 0..max_retries {
         tokio::time::sleep(Duration::from_millis(200)).await;

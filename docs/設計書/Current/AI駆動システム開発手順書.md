@@ -29,7 +29,7 @@
 | :--- | :--- | :--- |
 | 👑 **コンダクター** (`conductor`)<br>*[メインエージェント]* | **プロジェクト進行管理・統括**<br>・`scripts/state_manager.py` 一元更新（Single Writer）<br>・標準コマンドシーケンス＆Hard Gate統括実行<br>・Docker/Git/デプロイ専任実行<br>・REV-4 実機レビュー要請・改修統括 | ユーザーとの対話窓口、サブエージェントへの作業委譲、環境構築、Git運用、リリース作業、台帳自動同期、自律昇格（Elevation） |
 | 📐 **アーキテクト** (`architect`)<br>*[専門サブエージェント]* | **要件定義・アーキテクチャ・基本設計**<br>・2.5層プロファイル選定（Core A〜E ＋ Traits）<br>・要件ID採番 (`REQ-Fxx`/`REQ-NFxx`)<br>・4大基本設計書策定<br>・Executable Golden Fixtures配置<br>※ `run_command` は絶対禁止 | 要件定義書、技術要件定義書、テーブル定義書、ロジック仕様書、Golden Fixtures (`tests/fixtures/golden/`)、API仕様同期 |
-| 💻 **バックエンドエンジニア** (`backend-engineer`)<br>*[専門サブエージェント]* | **サーバーサイド実装・マイグレーション**<br>・SQLAlchemy 2.0 / Alembic マイグレーション<br>・2段階行数制限 (400/550行) ＆ 空実装遮断<br>・OpenAPI型同期、Stage 1.5 実I/Oスモークテスト | FastAPI/Rust実装、マイグレーションコード、Stage 1.5 スモークテスト、単体テスト、構文チェック |
+| 💻 **バックエンドエンジニア** (`backend-engineer`)<br>*[専門サブエージェント]* | **サーバーサイド実装・マイグレーション**<br>・SQLAlchemy 2.0 / Alembic マイグレーション<br>・2段階行数制限 (400/550行) ＆ 空実装遮断<br>・OpenAPI型同期、Stage 1 実I/Oスモークテスト | FastAPI/Rust実装、マイグレーションコード、Stage 1 スモークテスト、単体テスト、構文チェック |
 | 🎨 **UIデザイナー** (`ui-designer`)<br>*[専門サブエージェント]* | **UI/UX設計・フロントエンド実装**<br>・グランドデザイン新規格準拠<br>・Anti-God (250/350行) ＆ 空ハンドラ禁止<br>・Contract-First MSW、動的描画 O(1) キャッシュ | 画面仕様書、React/Vue/Tauriフロント実装、Tailwind明暗ペア指定、MSWモック制御 |
 | 🛡️ **QAエンジニア** (`qa-engineer`)<br>*[専門サブエージェント]* | **品質監査・多次元レビュー・テスト自動化**<br>・Active QA プロトコル（プローブ永続化）<br>・3大レビューゲート監査<br>・RTMテスト関数直結バインド＆動的カバレッジ<br>・実結合E2E＆qa_runtime_evidence.json発行 | 基本設計レビュー、コード品質レビュー、システム総合レビュー、シナリオテスト、Wiki Maintainer、Semantic Auditor |
 

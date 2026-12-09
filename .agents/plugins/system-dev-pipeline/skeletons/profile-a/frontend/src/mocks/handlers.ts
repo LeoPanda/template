@@ -2,7 +2,7 @@ import { http, HttpResponse } from 'msw';
 
 export const handlers = [
   // ヘルスチェックモック
-  http.get('/api/internal/health', () => {
+  http.get('/api/health', () => {
     return HttpResponse.json({
       status: 'healthy',
       timestamp: new Date().toISOString(),

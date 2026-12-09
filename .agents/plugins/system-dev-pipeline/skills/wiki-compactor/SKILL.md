@@ -33,8 +33,8 @@ description: "PHASE 8 または定期保守時において、プロジェクト�
 2. 同一カテゴリ・同一アンカー・同一原因に対する類似原票が複数存在する場合は、YAML Frontmatter の `consolidated_from` リストに元の原票ID群を記録した上で、1枚の集約知見原票（Consolidated Claim MD）へ束ね、統合元の重複原票を `archive/consolidated/` へ退避する。
 
 ### Step 3: Local Overlay (`LOCAL_FEEDBACK_RULES.md`) のバジェット監視と圧縮
-1. `bash .agents/plugins/system-dev-pipeline/scripts/pipeline-reconciler.sh --status`（またはグローバルスクリプト）を実行し、`~/.gemini/knowledge-hub/overlay/LOCAL_FEEDBACK_RULES.md` の行数を確認する。
-2. 行数が絶対上限（**80行**）の 80%（64行）を超えている場合、`active_claims/` 内の同カテゴリ原票をより上位の汎用原則へ再蒸留して統合するか、ユーザーへテンプレート本流（Immutable Core）への昇格コンパイルを案内する。
+1. `bash .agents/plugins/system-dev-pipeline/scripts/pipeline-reconciler.sh --status`（またはグローバルスクリプト）を実行し、`~/.gemini/config/rules/LOCAL_FEEDBACK_RULES.md`（原本: `~/.gemini/knowledge-hub/overlay/LOCAL_FEEDBACK_RULES.md`）の行数とバイト数を確認する。
+2. 行数が絶対上限（**80行**）の 80%（64行）またはバイト上限（**20,000 bytes**）に近づいている場合、`active_claims/` 内の同カテゴリ原票をより上位の汎用原則へ再蒸留して統合するか、ユーザーへテンプレート本流（Immutable Core）への昇格コンパイルを案内する。
 3. 統合後は `pipeline-reconciler.sh --rebuild-overlay` を実行してクリーンに再生成する。
 
 ---

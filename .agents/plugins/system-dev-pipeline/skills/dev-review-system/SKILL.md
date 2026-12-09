@@ -18,7 +18,7 @@ description: "PHASE 7 本番リリース直前ゲートにおいて、本番稼�
 - `Dockerfile`, `docker-compose.yml`, `entrypoint.sh`, `litestream.yml`
 - 環境変数設定（`.env.example` および `.env` の Dual Provisioning 整合性）
 - デプロイ設定スクリプト / IaC定義 (Cloud Run設定, GCP IAM/IAPポリシー等)
-- `docs/設計書/Current/要件定義書.md`（システム展開プロファイル: 2層プロファイル体系）
+- `docs/設計書/Current/要件定義書.md`（システム展開プロファイル: 2.5層プロファイル体系）
 
 ---
 
@@ -41,7 +41,7 @@ description: "PHASE 7 本番リリース直前ゲートにおいて、本番稼�
 4. **起動時 Alembic マイグレーション保証**:
    - コンテナ起動スクリプト（`entrypoint.sh` 等）で `alembic upgrade head` が本番起動前に確実に実行され、マイグレーション失敗時にプロセスが安全に異常終了するようになっているか。
 5. **ヘルスチェック・内部監視エンドポイントの存在**:
-   - オーケストレータ/ロードバランサ用の `/api/internal/health` および `/api/internal/litestream`（Profile A適用時）エンドポイントが実装され、監視対象に含まれているか。
+   - オーケストレータ/ロードバランサ用の `/api/health?deep=true` および `/api/internal/litestream`（Profile A適用時）エンドポイントが実装され、監視対象に含まれているか。
 6. **ロールバック手順の完全性**:
    - `本番適用作業手順書.md` に、デプロイ失敗時、DBマイグレーション失敗時、およびLitestream復元時の具体的かつ実行可能なロールバック手順が記載されているか。
 7. **DBマイグレーションの破壊防止**:
@@ -97,7 +97,7 @@ description: "PHASE 7 本番リリース直前ゲートにおいて、本番稼�
   - 本番モック排除二重防御 (VITE_ENABLE_MOCK=false): PASS / FAIL
   - 非rootコンテナ実行: PASS / FAIL
   - entrypoint起動時Alembic保証: PASS / FAIL
-  - ヘルスチェック・内部監視設定 (/api/internal/health, /api/internal/litestream): PASS / FAIL
+  - ヘルスチェック・内部監視設定 (/api/health?deep=true, /api/internal/litestream): PASS / FAIL
   - IAP JWT署名検証設定: PASS / FAIL / N/A
   - ロールバック手順完全性: PASS / FAIL
 - **主な指摘事項**:

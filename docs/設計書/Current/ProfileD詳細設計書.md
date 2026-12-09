@@ -188,7 +188,7 @@ skeletons/profile-d/
 │   ├── api/
 │   │   ├── __init__.py
 │   │   ├── internal/
-│   │   │   └── health.py           # /api/internal/health (Tauriヘルスチェック用)
+│   │   │   └── health.py           # /api/health?deep=true (Tauriヘルスチェック用)
 │   │   └── v1/                     # 業務APIルーター
 │   ├── tests/
 │   │   ├── conftest.py
@@ -220,7 +220,7 @@ skeletons/profile-d/
 2. **プロセス起動**:
    Tauri の `Command::new_sidecar` を利用し、環境変数またはコマンドライン引数としてポート番号とトークンを注入して Python Sidecar をバックグラウンド起動する。
 3. **ヘルスチェックポーリング**:
-   フロントエンドへ画面を描画する前に、Tauri Core は `/api/internal/health` に対して最大 5 秒間（100ms 間隔）HTTP ポーリングを実施し、`HTTP 200 OK` を確認する。失敗した場合はユーザーに分かりやすいエラーダイアログを表示して終了する。
+   フロントエンドへ画面を描画する前に、Tauri Core は `/api/health?deep=true` に対して最大 5 秒間（100ms 間隔）HTTP ポーリングを実施し、`HTTP 200 OK` を確認する。失敗した場合はユーザーに分かりやすいエラーダイアログを表示して終了する。
 
 #### 2. 終了シーケンス（ゾンビプロセス根絶）
 1. **正常終了時**:
@@ -264,7 +264,7 @@ pub fn kill_sidecar(state: &SidecarState) {
 
 - **トークン注入**: Tauri Core からフロントエンドへ初期設定として動的トークンを渡し、UI からの全 HTTP リクエストにカスタムヘッダー `X-App-Session-Token` を自動付与する。
 - **FastAPI 側での強制検証**:
-  FastAPI のミドルウェア（`core/security.py`）において、ヘルスチェック（`/api/internal/health`）を除くすべてのエンドポイントでヘッダーを照合し、不一致または欠落時は即座に `403 Forbidden` で破棄する。
+  FastAPI のミドルウェア（`core/security.py`）において、ヘルスチェック（`/api/health`）を除くすべてのエンドポイントでヘッダーを照合し、不一致または欠落時は即座に `403 Forbidden` で破棄する。
 
 ```python
 # backend/core/security.py
@@ -275,7 +275,7 @@ from core.config import settings
 class SessionTokenAuthMiddleware(BaseHTTPMiddleware):
     async def dispatch(self, request: Request, call_next):
         # ヘルスチェックおよびドキュメントはバイパス可能
-        if request.url.path in ["/api/internal/health", "/docs", "/openapi.json"]:
+        if request.url.path in ["/api/health", "/docs", "/openapi.json"]:
             return await call_next(request)
             
         token = request.headers.get("X-App-Session-Token")
@@ -468,7 +468,7 @@ Profile D が選択された場合、各エージェントは以下のプロフ�
 ### 8.3 💻 バックエンドエンジニア (`backend-engineer`)
 1. **PHASE 4 (構築・実装)**:
    - FastAPI アプリケーションを構築し、`X-App-Session-Token` 検証ミドルウェアを初期実装。
-   - `/api/internal/health` ヘルスチェックエンドポイントの提供。
+   - `/api/health?deep=true` ヘルスチェックエンドポイントの提供。
    - 重計算・データ変換ロジックを `engine/` 配下に分離し、1ファイル400行制限および単一責務の原則（SRP）を遵守。
    - DTO構造体・型変換関数を `schemas/` 等へ物理分離し、Controller層をリクエスト受付・オーケストレーションに専念させる（PAT-CODE-001）。
    - 生SQL手動DDLを禁止し、SQLAlchemy / SQLite WALセッションを正しく実装。

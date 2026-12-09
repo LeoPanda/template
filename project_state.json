@@ -2,7 +2,7 @@
   "schema_version": "3.0.0",
   "project_metadata": {
     "project_name": "system-dev-pipeline",
-    "app_version": "3.1.1",
+    "app_version": "3.1.2",
     "deployment_profile": "Profile E",
     "capability_traits": [],
     "session_mode": "DEV_PIPELINE",
@@ -10,12 +10,12 @@
     "execution_mode": "GLOBAL_PLUGIN",
     "template_source": "~/.gemini/config/plugins/system-dev-pipeline",
     "knowledge_hub_status": "SYNCED (Immutable Core v3.0.0 + Local Overlay)",
-    "current_branch": "revision/PLAN-V311-001",
-    "updated_at": "2026-11-28T16:17:56.502162+09:00",
+    "current_branch": "revision/PLAN-V312-001",
+    "updated_at": "2026-12-09T12:59:39.974287+09:00",
     "updated_by": "conductor",
-    "md_checksum": "sha256:696788321fecea6f7128daf43331104f7cd85adf3eb818f00972881a76e14fdf"
+    "md_checksum": "sha256:597aa669dfbb020adf16af628555a76d76545d0bd9677188c3f2a287bac315ad"
   },
-  "current_status": "REV_6",
+  "current_status": "PRODUCTION_ACTIVE",
   "phases": {
     "PHASE_1": {
       "status": "IN_PROGRESS",
@@ -188,46 +188,46 @@
   },
   "review_gates": {
     "arch_review": {
-      "verdict": "PASS",
+      "verdict": "CONDITIONAL PASS",
       "critical": 0,
       "high": 0,
-      "medium": 0,
-      "low": 0,
+      "medium": 2,
+      "low": 4,
       "report_path": "docs/plans/基本設計レビュー結果報告書.md",
-      "updated_at": "2026-11-28T15:57:25.890342+09:00"
+      "updated_at": "2026-12-09T12:29:30.282644+09:00"
     },
     "code_review": {
       "verdict": "CLEAN",
       "critical": 0,
       "high": 0,
       "medium": 0,
-      "low": 0,
+      "low": 2,
       "report_path": "docs/plans/コード品質レビュー及びリファクタリング提案書.md",
-      "updated_at": "2026-11-28T16:17:51.471312+09:00"
+      "updated_at": "2026-12-09T12:59:00.886994+09:00"
     },
     "system_review": {
       "verdict": "RELEASE APPROVED",
       "critical": 0,
       "high": 0,
       "medium": 0,
-      "low": 0,
+      "low": 1,
       "report_path": "docs/plans/システム総合レビュー結果報告書.md",
-      "updated_at": "2026-11-28T16:17:51.607433+09:00"
+      "updated_at": "2026-12-09T12:59:00.989818+09:00"
     }
   },
   "metrics_summary": {
-    "total_score": 67.4,
+    "total_score": 66.7,
     "grade": "C (改善推奨 / Needs Improvement)",
     "category_scores": {
-      "resource": 14.52,
+      "resource": 13.84,
       "quality": 34.86,
       "evolution": 0.0,
       "governance": 18.0
     },
-    "total_tokens": 34638794,
-    "total_tool_calls": 6063,
-    "net_loc": 56074,
-    "last_collected_at": "2026-11-28T16:17:56.392047+09:00"
+    "total_tokens": 39360144,
+    "total_tool_calls": 6692,
+    "net_loc": 57131,
+    "last_collected_at": "2026-12-09T12:59:06.339567+09:00"
   },
   "revisions": {
     "current_revision_status": "IDLE",
@@ -255,6 +255,17 @@
         "started_at": "2026-11-28T16:17:56.392562+09:00",
         "completed_at": "2026-11-28T16:17:56.501723+09:00",
         "branch": "revision/PLAN-V311-001"
+      },
+      {
+        "id": "PLAN-V312-001",
+        "title": "Antigravity新機能統合・ハーネス整合性確立・SSOTスリム化",
+        "version": "3.1.2",
+        "turn": "1",
+        "author": "conductor",
+        "status": "COMPLETED",
+        "started_at": "2026-12-09T12:59:06.340448+09:00",
+        "completed_at": "2026-12-09T12:59:39.873792+09:00",
+        "branch": "revision/PLAN-V312-001"
       }
     ],
     "rev_phases": {
@@ -274,7 +285,7 @@
         "title": "開発サーバー起動・ユーザー実機レビュー・改修",
         "status": "COMPLETED",
         "approved": true,
-        "approved_at": "2026-11-28T16:15:53.224737+09:00",
+        "approved_at": "2026-12-09T12:57:47.419625+09:00",
         "approver": "user"
       },
       "REV_5": {

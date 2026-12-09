@@ -24,13 +24,13 @@ description: "新規システム開発プロジェクトの環境初期化を行
 1. `bash "${PLUGIN_DIR}/scripts/pipeline-reconciler.sh" --init-hub` および `--status` を実行し、`~/.gemini/knowledge-hub/` の状態を診断します。
 2. `inbox/` または `pending_approval/` に未反映・裁定待ちの知見原票（`CLAIM-*.md` / `REVIEW-*.md`）が存在する場合：
    - ユーザーへ未処理原票の存在をアラートし、必要に応じて 🛡️ `qa-engineer` による3段階意味的監査を実行した上で、**`ask_question` モーダル**で即時承認・裁定を行います。
-   - 承認された原票は `pipeline-reconciler.sh --activate-claim <CLAIM>` により `overlay/LOCAL_FEEDBACK_RULES.md` へクリーン再生成反映し、本プロジェクトの PHASE 2 以降から即座に有効化します。
+   - 承認された原票は `pipeline-reconciler.sh --activate-claim <CLAIM>` により `~/.gemini/config/rules/LOCAL_FEEDBACK_RULES.md`（原本: `~/.gemini/knowledge-hub/overlay/LOCAL_FEEDBACK_RULES.md`）へクリーン再生成反映し、本プロジェクトの PHASE 2 以降から即座に有効化します。
 
 ---
 
 ## 3. ディレクトリ構造および `.gitignore` の自動設定
 1. **ディレクトリ作成**:
-   - ドキュメント・計画・ルール: `./docs/設計書/Current/`, `./docs/検討課題/`, `./docs/plans/`, `./rules/`
+   - ドキュメント・計画・ルール: `./docs/設計書/Current/`, `./docs/検討課題/`, `./docs/plans/`, `./.agents/rules/`
    - Spoke Wiki 受皿: `./wiki/patterns/local/`, `./wiki/patterns/universal/`, `./wiki/patterns/rejected/`, `./wiki/archive/`
    - メトリクス・原票控え: `./metrics/`, `./promotions/`
 2. **`.gitignore` の確認・追記**:
@@ -72,12 +72,12 @@ description: "新規システム開発プロジェクトの環境初期化を行
    - `./wiki/logs.md`（時系列ログ表）および `./wiki/skill-impact.md`（影響マップ表）を初期化します。
 3. **IDE 設定およびドキュメントディレクトリ構造の初期化**:
    - `PLUGIN_DIR/templates/code-workspace.template` から `<プロジェクト名>.code-workspace` を生成します。
-   - `PLUGIN_DIR/templates/rules_AGENTS.md.template` を `./rules/AGENTS.md`（プロジェクト固有規約ファイル）へ配置します。
+   - `PLUGIN_DIR/templates/rules_AGENTS.md.template` をプロジェクトルート `./AGENTS.md`（または `./.agents/rules/project-rules.md`）へ配置します。
    - `PLUGIN_DIR/templates/システム改訂運用基準書.md` を `./docs/システム改訂運用基準書.md` へ配置します。
    - 必要に応じて `PLUGIN_DIR/templates/グランドデザイン/` 等の参照用ガイドラインのみを配置します。
 
 ---
 
 ## 6. Antigravity 推奨設定案内と完了報告
-1. Antigravity 設定（`fileAccessPolicy: AGENT_SETTING_POLICY_ASK`, `sandboxMode: true`, `autoExecutionPolicy: CASCADE_COMMANDS_AUTO_EXECUTION_EAGER`, `artifactReviewMode: ARTIFACT_REVIEW_MODE_ALWAYS`）を案内します。
+1. Antigravity 2.0 推奨設定（Terminal Auto-Execution: `request-review` / `proceed-in-sandbox` / `always-proceed` 方針、File Access Policy: `ask` / `allow` / `deny`、Review Policy: `strict` / `request-review`）を案内します。
 2. `python3 scripts/state_manager.py set-phase PHASE_2_REQUIREMENTS` を実行してステータスを進め、展開したファイル一覧・動作モード・Knowledge Hub 同期状態をユーザーへ報告してください。

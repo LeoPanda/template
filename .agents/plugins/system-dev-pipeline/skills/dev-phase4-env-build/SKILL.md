@@ -22,10 +22,10 @@ description: "PHASE 4 開発環境・システム構築スキル。コンダク�
 - `docs/設計書/Current/テーブルスキーマ定義書.md`
 - `docs/設計書/Current/ビジネスロジック仕様書.md`
 - `docs/設計書/Current/画面仕様書.md`
-- 定常コア9項目設計仕様（構造化ログ、Pydantic Settings、Aware UTC、モック二重防御等）
+- `AGENTS.md` §4.1 定常コア設計規範（構造化ログ、Pydantic Settings、Aware UTC、モック二重防御、起動時Probe等）
 
-### 2. 環境構築とBE/FE並行委譲（コンテキスト分離）
-コンダクターは直接大量のコードを書かず、以下の分担でオーケストレーションします：
+### 2. 環境構築とBE/FE並行委譲（`wf_parallel_build.py` / コンテキスト分離）
+コンダクターは直接大量のコードを書かず、`run_workflow`（`workflows/wf_parallel_build.py`）または `invoke_subagent` を用いて以下の分担でオーケストレーションします：
 
 1. 👑 **コンダクター (環境統括)**:
    - スケルトン（`docker/`, `backend/`, `frontend/`）の配置確認。
@@ -35,10 +35,10 @@ description: "PHASE 4 開発環境・システム構築スキル。コンダク�
    - **生SQL手動DDLの絶対禁止**、Aware UTC保存、`user_id` カラム配置を徹底。
 3. 🎨 **`ui-designer` への委譲 (`invoke_subagent`)**:
    - `docs/設計書/Current/画面仕様書.md` をインプットとして渡し、フロントエンド画面・UIコンポーネント実装を委譲。
-   - **Anti-God Component の徹底**: **1ファイル最大250行制限**、Hooks/Services分離。
+   - **Anti-God Component の徹底**: **2段階行数制限（FE: 250 WARN / 350 BLOCK）**、Hooks/Services分離。
    - **直書きモックの原則禁止**: コンポーネント内へのダミーデータ直書きを排除し、MSWハンドラー（`src/mocks/handlers.ts`）へ集約。
 
-### 3. 標準コマンドシーケンスと Stage 1.5 スモークテストの自動実行
+### 3. 標準コマンドシーケンスと Stage 1 スモークテストの自動実行
 実装完了後、コンダクターは以下の標準コマンドシーケンスをコンテナ内で順次自動実行します：
 
 ```bash
@@ -53,7 +53,7 @@ docker compose exec backend alembic upgrade head
 docker compose exec backend python3 -c "import json; from app.main import app; print(json.dumps(app.openapi()))" > openapi.json
 docker compose exec frontend npm run codegen:types
 
-# 4. Stage 1.5 インプロセス実I/O・物理ファイル生成スモークテスト
+# 4. Stage 1 (Unit & Contract) インプロセス実I/O・物理ファイル生成スモークテスト
 docker compose exec backend pytest tests/smoke/ -v
 
 # 5. コミット前CI同等ローカル検証ゲート & Hard Gate 機械的遮断

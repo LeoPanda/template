@@ -35,7 +35,7 @@ description: "PHASE 3 基本設計書の自動作成および基本設計レビ�
 ## 2. 基本設計レビュー (`dev-review-arch`) ゲート連携と是正ループ
 
 1. 基本設計書および画面仕様書の作成完了後、コンダクターは `python3 scripts/traceability_checker.py --mode design` および Golden Fixture 構文検証を統括実行した上で、🛡️ `qa-engineer` に `dev-review-arch` を Target Brief で委譲します。
-2. 🛡️ `qa-engineer` は二層構造（定常コア9項目 ＋ プロファイル適合監査、2段階監査プロトコル）で監査し、`docs/plans/基本設計レビュー結果報告書.md` を作成します。
+2. 🛡️ `qa-engineer` は2.5層構造（`AGENTS.md` §4.1 定常コア設計規範 ＋ プロファイル/Trait適合監査、2段階監査プロトコル）で監査し、`docs/plans/基本設計レビュー結果報告書.md` を作成します。
 3. **判定結果に応じたフロー**:
    - **`PASS` / `CONDITIONAL PASS`**: コンダクターは `python3 scripts/state_manager.py record-review --type arch --verdict PASS` を記録し、ユーザー承認を得て `python3 scripts/state_manager.py record-approval --phase PHASE_3` および `set-phase PHASE_4_IMPLEMENTATION` を実行して PHASE 4 へ進む。
    - **`REJECT`**: 📐 `architect` / 🎨 `ui-designer` へ是正が差し戻されます。指摘事項（250行制限未明記、生SQL残存、キャッシュ欠落、プロファイル不整合等）を修正し、再レビューを受けます。
@@ -57,7 +57,7 @@ description: "PHASE 3 基本設計書の自動作成および基本設計レビ�
   - docs/設計書/Current/テーブルスキーマ定義書.md
   - docs/設計書/Current/ビジネスロジック仕様書.md
 - **設計の要点・特記事項**:
-  - [定常コア9項目充足状況、Alembic前提、二重キャッシュ設計、モック制御仕様]
+  - [`AGENTS.md` §4.1 定常コア設計規範充足状況、Alembic前提、二重キャッシュ設計、モック制御仕様]
 - **💡 獲得した知見・落とし穴 (Lessons Learned)**:
   - **事象**: [発生した課題・落とし穴（あれば、なければ「特になし」）]
   - **対策**: [回避策・推奨ルール]

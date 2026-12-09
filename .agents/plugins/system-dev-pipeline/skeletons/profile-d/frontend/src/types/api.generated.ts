@@ -3,7 +3,7 @@
  * (npm run codegen:types により自動上書きされる)
  */
 export interface paths {
-  '/api/internal/health': {
+  '/api/health': {
     get: {
       responses: {
         200: {

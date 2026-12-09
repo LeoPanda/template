@@ -24,7 +24,7 @@
 1. **【柱1】軽量・実行契約駆動パイプライン (Executable Contract-Driven)**:
    - RTM テスト関数直結バインド & 動的カバレッジ連携、2段階行数制限緩衝帯（FE 250/350行、BE 400/550行）& 空実装遮断（`HG-010`）。
    - Core Profile (A〜E) ＋ Capability Traits（2.5層方式）。
-   - Contract-First MSW ＋ Stage 1.5 実I/Oスモーク ＋ Stage 2 実結合E2E。
+   - Contract-First MSW ＋ Stage 1 実I/Oスモーク ＋ Stage 2 Live Probe ＋ Stage 3 実結合E2E。
    - Executable Golden Fixtures (`tests/fixtures/golden/`) ＆ `metrics/qa_runtime_evidence.json`。
 2. **【柱2】Overlay 知見の正本統合と自律昇格**:
    - 動的描画 O(1) インメモリキャッシュ規約、非開発モード時の操作パス監視とシステム改訂パイプラインへの自律昇格（`HG-011`）。
@@ -100,7 +100,7 @@ flowchart TD
   5. 永続ナレッジ領域初期化（`wiki/patterns/{local,universal,rejected}`, `wiki/archive/`, `promotions/`）。
   6. 知見・メトリクス領域初期化（`wiki/`, `metrics/`, `promotions/` の `.gitignore` 自動登録）。
   7. 知見昇格提示サマリ初期配置（`TEMPLATE_PROMOTIONS.md`）。
-  8. `PROJECT_STATE.md` 初期化（2層プロファイル・MOCK_MODE・Knowledge Hub 連携状態記録）。
+  8. `PROJECT_STATE.md` 初期化（2.5層プロファイル・MOCK_MODE・Knowledge Hub 連携状態記録）。
 - **完了条件 (Exit Criteria)**:
   - ディレクトリ基盤および `.env` が配置されていること。
   - `PROJECT_STATE.md` が正常に生成され、未処理原票が 0 件（または確認済み）であること。
@@ -109,7 +109,7 @@ flowchart TD
 
 ### PHASE 2: 要件定義 (Requirements Definition)
 - **ステータス表記**: `PHASE_2_REQUIREMENTS`
-- **目的**: システムの機能・非機能要件を明確化し、2層構造プロファイル体系に基づいて最適な展開アーキテクチャを選定・合意する。
+- **目的**: システムの機能・非機能要件を明確化し、2.5層プロファイル体系に基づいて最適な展開アーキテクチャを選定・合意する。
 - **開始条件 (Entry Criteria)**: PHASE 1 が完了していること。
 - **主担当エージェント**: 📐 設計・立案スペシャリスト (`architect`)
 - **詳細作業工程 (`PROJECT_STATE.md` 準拠)**:
@@ -255,11 +255,11 @@ flowchart LR
 ```
 
 1. **REV-1: 要件・設計・契約フィクスチャ精査**:
-   - `state_manager.py start-revision` による計画スケルトン自動展開と `session_mode = "DEV_PIPELINE"` 昇格。差分要件定義（`REQ-F-310-01`〜`03`）、4大基本設計書更新、`tests/fixtures/golden/` 配置、`dev-review-arch` PASS。
+   - `state_manager.py start-revision` による計画スケルトン自動展開と `session_mode = "DEV_PIPELINE"` 昇格。差分要件定義（`REQ-*`）、基本設計書更新、`tests/fixtures/golden/` 配置、`dev-review-arch` PASS。完了時は Orchestrator 運用原則1に従い台帳永続化＋ `/compact` 境界とする（`[REQ-F-312-03]`）。
 2. **REV-2: 実装・静的検証・Stage 1 スモーク**:
-   - 2段階行数制限（250/350行、400/550行）、本番コードモック・ダミー完全排除（`HG-002`）、空実装遮断（`HG-010`）、OpenAPI型同期、Stage 1 (Unit & Contract) インプロセス実I/Oスモークテスト、`harness_guard.py --all` PASS。
+   - 2段階行数制限（FE 250/350行、BE 400/550行）、本番コードモック・ダミー完全排除（`HG-002`）、空実装遮断（`HG-010`）、OpenAPI型同期、Stage 1 (Unit & Contract) インプロセス実I/Oスモークテスト、`harness_guard.py --all --self-check` PASS（`[REQ-F-312-07]`）。定型並列実装は `wf_parallel_build.py` へオフロードする。
 3. **REV-3: 自動テスト・実結合E2E・Stage 2 Live Probe 検証**:
-   - テスト関数直結 RTM 検証（`traceability_checker.py --mode full`）、Stage 2 モックOFF実データ一気通貫E2E検証、感覚センサー検証、署名付き動的証跡（`metrics/qa_runtime_evidence.json`）自動生成。第1段階ドキュメント衛生・構造整理を実施し、`state_manager.py verify-review-readiness` による Stage 2 Live Probe PASS（独立サブプロセス起動・Deep Health実DBクエリ疎通）を確認。
+   - テスト関数直結 RTM 検証（`traceability_checker.py --mode full`）、Stage 3 前提モックOFF実データ一気通貫E2E検証、感覚センサー検証、署名付き動的証跡（`metrics/qa_runtime_evidence.json`）自動生成。第1段階ドキュメント衛生・構造整理を実施し、`state_manager.py verify-review-readiness` による Stage 2 Live Probe PASS（独立サブプロセス起動・Deep Health `/api/health?deep=true` 実DBクエリ疎通）を確認。完了後は `/compact` 境界とする。
 4. **REV-4: 開発サーバー起動・ユーザー実機レビュー・対話的改修**:
    - REV-4 実機レビュー突入前に物理検査コマンド `state_manager.py verify-review-readiness`（Stage 2 Live Probe）PASS をインターロック前提条件として実結合開発サーバー起動、Stage 3 フルスタック実機確認、ユーザー実機テストレビュー要請、対話的改修ループ、ユーザー承認記録（`state_manager.py record-approval --phase REV_4`）。
 5. **REV-5: 本番総合監査・成果物ビルド**:
@@ -289,3 +289,20 @@ flowchart LR
 | 3.0.0 | 2026-11-10 | PLAN-V300-001 | 軽量・実行契約駆動パイプライン進化 (Golden Fixtures、2段階行数制限、Stage 1.5/2、6段階改訂 REV-1〜REV-6、自律昇格) |
 | 3.0.1 | 2026-11-10 | PLAN-V301-001 | 本番コードモック完全排除(HG-002)、署名付き動的証跡生成・状態台帳改ざん検証(REQ-F-301-02)、2段階ドキュメント精査・REV-4事前物理検査ゲート(REQ-F-301-03) |
 | 3.1.0 | 2026-11-13 | PLAN-V310-001 | verify-review-readiness の Live Invariant Probe 昇格(REQ-F-310-01)、環境適応耐性スケルトン・Fail-Fast Lifespan 標準化(REQ-F-310-02)、3ステージテスト体系統合(REQ-F-310-03) |
+| 3.1.2 | 2026-12-09 | PLAN-V312-001 | Dynamic Workflows (`run_workflow`) 3本標準導入、Orchestrator 運用3原則、3ステージ/2.5層/v3.1.2 表記統一 |
+
+---
+
+## 7. Dynamic Workflows (`run_workflow`) 標準契約仕様 (`[REQ-F-312-02]`)
+
+定型的な並列・反復作業は `.agents/plugins/system-dev-pipeline/workflows/` 配下の再利用可能な Python スクリプト（`ScriptPath` 指定）で実行する。
+
+| ワークフロー | 適用フェーズ | `Args` 入力スキーマ（主要キー） | 動作概要 |
+| :--- | :--- | :--- | :--- |
+| `wf_parallel_build.py` | `PHASE 4 / REV-2` | `req_ids`, `backend_brief`, `frontend_brief`, `allowed_paths` | `phase("Build")` で `backend-engineer` と `ui-designer`（`workspace="share"`）を `parallel()` 起動し、完了後に変更パス・`harness_guard.py`・OpenAPI型同期を自動検証 |
+| `wf_parallel_audit.py` | `PHASE 5.5` / `dev-doc-reviewer` | `target_scope`, `diff_files`, `audit_axes` | `phase("Mechanical Check")` で静的検証を先行実行し、`phase("Semantic Audit")` で観点別 `qa-engineer` を `parallel()` 起動 |
+| `wf_self_heal_loop.py` | `PHASE 6` / `dev-doc-reviewer` | `test_command`, `max_iterations` (最大5), `target_role` | コンテキスト保持型 `agent()` ＋ `for` ループで「検証 ➔ 失敗ログ抽出 ➔ 対象別修復」を決定論的実行 |
+
+- **Fail-Fast 巻き添えキャンセル防止契約**: 全ワークフロー内エージェントの `finish` 出力 JSON Schema に `{"status": "ok" | "error", "summary": "...", "findings": [...]}` を定義する。業務上の監査NG・テスト失敗は例外とせず `"status": "error"` の正常 JSON として返却し、Python 側で部分失敗を集約する。
+- **承認ゲート前後分割境界**: `ask_question` 等のユーザー対話承認が必要なゲート（`REV-4` 実機レビュー承認、`PHASE 8` 知見採用決裁）ではワークフローを跨がず、承認ゲート直前でワークフローを終了し、`conductor` が承認取得後に次段ワークフローを起動する。
+- **事後変更パス境界検証**: `run_workflow` 完了後に `git diff --name-only` を検査し、`architect`（`docs/` と `tests/fixtures/golden/` 外不可）や `qa-engineer`（本体コード編集不可）のロール別編集境界違反を機械検知する。

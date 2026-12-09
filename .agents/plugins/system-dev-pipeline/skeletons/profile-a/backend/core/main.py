@@ -40,7 +40,6 @@ app.add_middleware(
 
 # 監視・ヘルスチェックルーターの登録
 app.include_router(health_router, prefix="/api", tags=["health"])
-app.include_router(health_router, prefix="/api/internal", tags=["internal"])
 app.include_router(litestream_router, prefix="/api/internal", tags=["internal"])
 
 # 静的SPAファイルの配信（本番環境）

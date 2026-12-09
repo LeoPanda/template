@@ -57,6 +57,9 @@ class MergedTranscriptData:
     avg_healing_turns: float = 1.0
     sessions: List[Dict[str, Any]] = field(default_factory=list)
     raw_summaries: List[SingleTranscriptSummary] = field(default_factory=list)
+    workflow_runs_count: int = 0
+    workflow_agent_runs: int = 0
+    workflow_duration_sec: float = 0.0
 
 
 @dataclass

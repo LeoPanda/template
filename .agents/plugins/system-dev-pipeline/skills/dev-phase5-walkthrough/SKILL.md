@@ -18,11 +18,11 @@ description: "PHASE 5 ウォークスルー検証、モック透過切替検証 
 
 ## 作業手順
 
-### 0. 自動ブラウザ感覚センサー検証 (Chrome DevTools MCP / Visual & DOM Sensor)
-ユーザー提示前に、AIエージェント自身が実ブラウザ描画状態を計測・自己検証します：
-1. **コンソール & ネットワーク検査**: `navigate_page` ➔ `list_console_messages` で `console.error`、未捕捉例外、React Hydration Error が **0件** であることを確認。
-2. **デイライト/ダーク実測コントラスト比 (HG-006)**: `evaluate_script` で文字色と背景色を実測し、WCAG AA (4.5:1 以上) を満たすことを確認。
-3. **A11y & DOM 健全性**: `take_snapshot` で全ボタンのアクセシブル名解決とレイアウト崩れ・要素重なりがないことを確認。
+### 0. 自動ブラウザ感覚センサー検証 (`browser` & `chrome-devtools-plugin`)
+ユーザー提示前に、UI 操作は **`browser` サブエージェント**、詳細診断は **`chrome-devtools-plugin`**（`a11y-debugging` 等）へ委譲し、以下の合格閾値を検証します（HTML/CSS 実装時は `modern-web-guidance` に準拠）：
+1. **コンソール & ネットワーク検査**: `console.error`、未捕捉例外、Hydration Error が **0件** であること。
+2. **デイライト/ダーク実測コントラスト比 (HG-006)**: 文字色と背景色が WCAG AA (**4.5:1 以上**) を満たすこと。
+3. **A11y & DOM 健全性**: アクセシブル名解決とレイアウト崩れ・要素重なりがないこと。
 ※UIなし（Profile E等）はスキップ。MCP未接続時は Playwright ヘッドレス検査へ自動フォールバック。
 ※**Profile D (Tauri) 二段階ハイブリッド規約**: PHASE 4〜5 はブラウザモード（`npm run dev` ＋ MSW）で本ブラウザセンサー検証を完遂し、PHASE 6 で実機ネイティブ（`cargo tauri dev`）へ切り替えること。
 
@@ -53,7 +53,7 @@ description: "PHASE 5 ウォークスルー検証、モック透過切替検証 
 
 ### 5. PHASE 5.5: コード品質・整合性レビュー (`dev-review-code`) ゲートへの接続
 - ドキュメント同期完了後、🛡️ `qa-engineer` に `dev-review-code` を委譲します。
-- **1ファイル最大250行制限の機械的検査**、**コンポーネント内直書きモックの機械的検出・完全排除**、機能等価性マトリクス監査（プレースホルダー/縮退実装検出で即BLOCKED）、型同期検証、DRY原則、SRPを監査し、`docs/plans/コード品質レビュー及びリファクタリング提案書.md` を作成。
+- **2段階行数制限（FE: 250 WARN / 350 BLOCK、BE: 400 WARN / 550 BLOCK）の機械的検査**、**コンポーネント内直書きモックの機械的検出・完全排除**、機能等価性マトリクス監査（プレースホルダー/縮退実装検出で即BLOCKED）、型同期検証、DRY原則、SRPを監査し、`docs/plans/コード品質レビュー及びリファクタリング提案書.md` を作成。
 - **判定結果に応じたフロー**:
   - `CLEAN`: コンダクターは `python3 scripts/state_manager.py record-review --type code --verdict CLEAN` を記録し、次フェーズ（PHASE 6 スルーテスト）へ進行。
   - `REFACTOR RECOMMENDED` / `BLOCKED`: コンダクターが指摘内容（Unified Diff）を確認し、BE/UIサブエージェントへ修正を委譲して是正。

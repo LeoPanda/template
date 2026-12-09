@@ -42,7 +42,6 @@ app.add_middleware(SessionTokenAuthMiddleware)
 
 # ルーター登録
 app.include_router(health_router, prefix="/api", tags=["health"])
-app.include_router(health_router, prefix="/api/internal", tags=["internal"])
 app.include_router(example_router, prefix="/api/v1", tags=["example"])
 
 if __name__ == "__main__":

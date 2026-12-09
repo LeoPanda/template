@@ -153,15 +153,11 @@ def scan_test_artifacts(root: Path, reqs: dict[str, Requirement]) -> tuple[int, 
             if is_test_file(p):
                 test_files.append(p)
 
-    total_tests = 0
-    negative_tests = 0
-
+    total_tests, negative_tests = 0, 0
     for tf in test_files:
         try:
             content = tf.read_text(encoding="utf-8")
             lines = content.splitlines()
-
-            # Python の場合は AST で関数単位の厳格スコープ解析
             if tf.suffix == ".py":
                 try:
                     tree = ast.parse(content, filename=str(tf))
@@ -171,19 +167,12 @@ def scan_test_artifacts(root: Path, reqs: dict[str, Requirement]) -> tuple[int, 
                             if not is_valid:
                                 print(f"⚠️ [トートロジーテスト検知・無効化] {tf.name}:{node.name} - {reason}", file=sys.stderr)
                                 continue
-
                             total_tests += 1
                             func_text = ast.get_source_segment(content, node) or ""
-                            # 直前3行コメント
-                            pre_comments = get_preceding_comments(lines, node.lineno - 1, max_lines=3)
-                            combined_scope_text = f"{pre_comments}\n{node.name}\n{func_text}"
-
+                            combined = f"{get_preceding_comments(lines, node.lineno - 1)}\n{node.name}\n{func_text}"
                             if NEGATIVE_TEST_PATTERN.search(node.name) or NEGATIVE_TEST_PATTERN.search(func_text):
                                 negative_tests += 1
-
-                            # 有効関数スコープ内の REQ-* のみバインド
-                            found_reqs = set(REQ_PATTERN.findall(combined_scope_text))
-                            for req_id in found_reqs:
+                            for req_id in set(REQ_PATTERN.findall(combined)):
                                 if req_id in reqs:
                                     ref_label = f"{tf.name}:{node.name}"
                                     if ref_label not in reqs[req_id].test_refs:
@@ -191,50 +180,28 @@ def scan_test_artifacts(root: Path, reqs: dict[str, Requirement]) -> tuple[int, 
                     continue
                 except SyntaxError:
                     pass
-
-            # TS/JS/Rust テストブロック単位解析
-            idx = 0
-            num_lines = len(lines)
+            idx, num_lines = 0, len(lines)
             while idx < num_lines:
                 line = lines[idx]
                 if TEST_FUNC_PATTERN.search(line):
-                    # テストブロックの抽出 (次のテスト開始または15行)
                     block_lines = [line]
                     j = idx + 1
-                    while j < num_lines and j < idx + 30:
-                        if TEST_FUNC_PATTERN.search(lines[j]):
-                            break
+                    while j < num_lines and j < idx + 30 and not TEST_FUNC_PATTERN.search(lines[j]):
                         block_lines.append(lines[j])
                         j += 1
                     block_chunk = "\n".join(block_lines)
-
-                    # 1. トートロジー検査
-                    if "assert True" in block_chunk or "assert 1 == 1" in block_chunk or "expect(true).toBe(true)" in block_chunk:
+                    if any(t in block_chunk for t in ("assert True", "assert 1 == 1", "expect(true).toBe(true)")):
                         print(f"⚠️ [トートロジーテスト検知・無効化] {tf.name}:{line.strip()}", file=sys.stderr)
-                        idx = j
-                        continue
-
-                    # 2. 浅いアリバイテスト検査 (toBeInTheDocument等のみで操作・副作用検証なし)
-                    has_deep_interaction = bool(DEEP_INTERACTION_PATTERN.search(block_chunk))
+                        idx = j; continue
                     assert_lines = [ln.strip() for ln in block_lines if "expect(" in ln or "assert" in ln]
-                    all_shallow = (
-                        len(assert_lines) > 0 and
-                        all(SHALLOW_ASSERT_ONLY.search(aln) for aln in assert_lines) and
-                        not has_deep_interaction
-                    )
-                    if all_shallow:
-                        print(f"⚠️ [浅いアリバイテスト検知・無効化] {tf.name}:{line.strip()} (DOM存在確認のみ・状態検証なし)", file=sys.stderr)
-                        idx = j
-                        continue
-
+                    if assert_lines and all(SHALLOW_ASSERT_ONLY.search(a) for a in assert_lines) and not DEEP_INTERACTION_PATTERN.search(block_chunk):
+                        print(f"⚠️ [浅いアリバイテスト検知・無効化] {tf.name}:{line.strip()} (DOM存在確認のみ)", file=sys.stderr)
+                        idx = j; continue
                     total_tests += 1
                     if NEGATIVE_TEST_PATTERN.search(line) or NEGATIVE_TEST_PATTERN.search(block_chunk):
                         negative_tests += 1
-
-                    pre_comments = get_preceding_comments(lines, idx, max_lines=3)
-                    combined_scope = f"{pre_comments}\n{block_chunk}"
-                    found_reqs = set(REQ_PATTERN.findall(combined_scope))
-                    for req_id in found_reqs:
+                    combined = f"{get_preceding_comments(lines, idx)}\n{block_chunk}"
+                    for req_id in set(REQ_PATTERN.findall(combined)):
                         if req_id in reqs:
                             ref_label = f"{tf.name}:{line.strip()[:30]}"
                             if ref_label not in reqs[req_id].test_refs:
@@ -246,7 +213,6 @@ def scan_test_artifacts(root: Path, reqs: dict[str, Requirement]) -> tuple[int, 
                     idx += 1
         except Exception:
             pass
-
     return total_tests, negative_tests
 
 def check_coverage(root: Path, custom_path: str | None, min_coverage: float) -> tuple[bool, str, dict]:
@@ -352,23 +318,18 @@ def emit_qa_runtime_evidence(root: Path, anomaly_test_ratio: float):
     print(f"📜 実結合QA実行証跡を出力しました: {out_path} (SHA-256: {checksum[:16]}...)")
 
 def main():
-    parser = argparse.ArgumentParser(description="Requirements Traceability Matrix Verifier (V3.0.0)")
-    parser.add_argument("--mode", choices=["design", "full"], default="full",
-                        help="Verification mode: 'design' for Phase 3, 'full' for Phase 6/7")
-    parser.add_argument("--min-negative-ratio", type=float, default=20.0,
-                        help="Minimum negative test ratio percentage (default: 20.0%%)")
-    parser.add_argument("--coverage-json", type=str, default=None,
-                        help="Path to coverage summary JSON (default: auto-detect coverage/coverage-summary.json)")
-    parser.add_argument("--min-coverage", type=float, default=70.0,
-                        help="Minimum code coverage percentage (default: 70.0%%)")
+    parser = argparse.ArgumentParser(description="Requirements Traceability Matrix Verifier (V3.1.2)")
+    parser.add_argument("--mode", choices=["design", "full"], default="full")
+    parser.add_argument("--min-negative-ratio", type=float, default=20.0)
+    parser.add_argument("--coverage-json", type=str, default=None)
+    parser.add_argument("--min-coverage", type=float, default=70.0)
     args = parser.parse_args()
 
     root = Path.cwd()
     req_file = find_requirements_file(root)
     if not req_file:
-        print("⚠️ 要件定義書が見つかりません。docs/設計書/Current/要件定義書.md を確認してください。", file=sys.stderr)
+        print("⚠️ 要件定義書が見つかりません。", file=sys.stderr)
         sys.exit(0)
-
     reqs = extract_requirements(req_file)
     if not reqs:
         print("⚠️ 要件定義書から [REQ-*] ID が抽出されませんでした。", file=sys.stderr)
@@ -376,7 +337,6 @@ def main():
 
     scan_design_docs(root, reqs, req_file)
     design_uncovered = [r for r in reqs.values() if not r.design_refs]
-
     if args.mode == "design":
         print(f"🔍 [RTM DESIGN CHECK] 要件数: {len(reqs)} 件, 設計未反映: {len(design_uncovered)} 件")
         if design_uncovered:
@@ -387,17 +347,13 @@ def main():
         print("✅ [PASS] 全要件が基本設計書群に 100% 反映されています。")
         sys.exit(0)
 
-    # mode == full
     total_tests, neg_tests = scan_test_artifacts(root, reqs)
     neg_ratio = (neg_tests / total_tests * 100) if total_tests > 0 else 0.0
     test_uncovered = [r for r in reqs.values() if not r.test_refs]
-
     cov_ok, cov_msg, _ = check_coverage(root, args.coverage_json, args.min_coverage)
-
-    rtm_md = generate_rtm_markdown(reqs, total_tests, neg_tests, neg_ratio, cov_msg)
     rtm_path = root / "docs" / "plans" / "要件トレーサビリティマトリクス(RTM).md"
     rtm_path.parent.mkdir(parents=True, exist_ok=True)
-    rtm_path.write_text(rtm_md, encoding="utf-8")
+    rtm_path.write_text(generate_rtm_markdown(reqs, total_tests, neg_tests, neg_ratio, cov_msg), encoding="utf-8")
     print(f"📋 RTMマトリクスを出力しました: {rtm_path}")
 
     has_error = False
@@ -406,15 +362,12 @@ def main():
         print(f"🚨 [RTM BLOCKED] 設計未反映: {len(design_uncovered)} 件, テスト未検証: {len(test_uncovered)} 件", file=sys.stderr)
         for u in test_uncovered:
             print(f"  - 未検証要件: [{u.req_id}] {u.title}", file=sys.stderr)
-
     if total_tests > 0 and neg_ratio < args.min_negative_ratio:
         has_error = True
         print(f"🚨 [RTM BLOCKED] 異常系テスト比率が基準未満です ({neg_ratio:.1f}% < 基準 {args.min_negative_ratio:.1f}%)", file=sys.stderr)
-
     if not cov_ok:
         has_error = True
         print(f"🚨 [RTM BLOCKED] {cov_msg}", file=sys.stderr)
-
     if has_error:
         sys.exit(1)
 

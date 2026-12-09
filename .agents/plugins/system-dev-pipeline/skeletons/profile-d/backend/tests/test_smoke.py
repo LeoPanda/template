@@ -3,7 +3,7 @@ from core.main import app
 
 def test_health_check(client: TestClient):
     """ヘルスチェックエンドポイント疎通検証"""
-    response = client.get("/api/internal/health")
+    response = client.get("/api/health?deep=true")
     assert response.status_code == 200
     assert response.json() == {"status": "ok"}
 

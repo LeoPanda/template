@@ -1,6 +1,6 @@
 ---
 name: dev-review-arch
-description: "PHASE 3 完了ゲートにおいて基本設計書群を多角的に監査し、定常コア9項目および展開プロファイル別観点からレビュー結果報告書を作成するスキル。"
+description: "PHASE 3 完了ゲートにおいて基本設計書群を多角的に監査し、AGENTS.md §4.1 の定常コア設計規範および展開プロファイル別観点からレビュー結果報告書を作成するスキル。"
 ---
 
 # 基本設計レビュー (Basic Design Review) スキル
@@ -22,27 +22,20 @@ description: "PHASE 3 完了ゲートにおいて基本設計書群を多角的�
 
 ---
 
-## 2. 監査観点（2層型レビューアーキテクチャ）
+## 2. 監査観点（2.5層型レビューアーキテクチャ）
 
-### 第1層: 定常的コア設計規範 (Universal Core Criteria - 全システム共通9項目)
-1. **フロントエンド責務分離構造 (Anti-God Component)**:
-   - 1ファイル最大250行制限、Custom Hooks/Servicesへの物理分離方針が明記されているか。
-2. **型定義自動同期パイプライン**:
-   - `openapi-typescript`（`npm run codegen:types`）による自動同期が設計されているか。手動二重定義を排除しているか。
-3. **環境変数・シークレット厳格バリデーション**:
-   - Pydantic Settings による起動時型検証およびプレースホルダー即死ガードレールが明記されているか。
-4. **統一タイムゾーン運用**:
-   - DB内部およびAPI通信は Aware UTC (ISO8601)、UI表示時のみ JST 変換する規約が徹底されているか。
-5. **自動CIワークフロー**:
-   - GitHub Actions CI による Lint, 型チェック, 単体・スモークテスト自動実行が設計されているか。
-6. **構造化ロギング & クラッシュ耐性**:
-   - JSTタイムスタンプおよび UUIDv4 `log_id` 自動バインド方針が明記されているか。
-7. **モック制御アダプター層 (案C＋案A)**:
-   - 環境変数 `VITE_ENABLE_MOCK` による明示的切替と、コンポーネント内直書きモックの原則禁止が明記されているか。
-8. **画面グランドデザイン規範**:
-   - 4px/8px グリッド体系、HEX/px絶対値併記、デイライト視認性（明暗ペア指定）が画面仕様書に反映されているか。
-9. **CI・静的解析・テスト実行ディレクトリ非依存**:
-   - 静的解析競合抑止イディオムや実行ディレクトリ非依存パス方針が明記されているか。
+### 第1層: 定常的コア設計規範 (`AGENTS.md` §4.1 準拠 / SSOT)
+`rules/AGENTS.md` §4.1 に定義された全システム共通の定常的コア設計規範（10項目）への適合性を監査する（詳細な機械的基準は `harness_guard.py` / `traceability_checker.py` の Step 1 実行結果を参照し、ここでは設計上の意味的整合性のみを精査する）：
+1. **フロントエンド責務分離構造 (Anti-God Component)**・**2段階行数制限**
+2. **型定義自動同期パイプライン (`openapi-typescript`)**
+3. **環境変数・シークレット厳格バリデーション (Pydantic Settings & Dual Provisioning)**
+4. **統一タイムゾーン運用 (Aware UTC / UI表示時 JST)**
+5. **自動CIワークフロー & 3ステージテスト体系 (Stage 1 / 2 / 3)**
+6. **構造化ロギング & クラッシュ耐性 (JST + UUIDv4 `log_id`)**
+7. **モック制御アダプター層 (`VITE_ENABLE_MOCK` & 直書きモック禁止)**
+8. **画面グランドデザイン規範 (4px/8pxグリッド, 明暗ペア, 動的描画 O(1) キャッシュ)**
+9. **環境適応耐性 (`Smart Database URL & Path Resolver`) & 実行ディレクトリ非依存**
+10. **起動時フェイルファスト検証 (`lifespan` Probe & `/api/health?deep=true`)**
 
 ### 要件トレーサビリティ & 契約フィクスチャ検証
 - `python3 scripts/traceability_checker.py --mode design` を実行し、全要件（サブ要件含む）が基本設計書群に 100% 反映されていることを機械確認する。
@@ -56,7 +49,7 @@ description: "PHASE 3 完了ゲートにおいて基本設計書群を多角的�
   - **Alembic マイグレーション前提**（生SQL手動DDLの完全禁止、`alembic upgrade head` 起動適用）が明記されているか。
   - **IAP JWT 署名二重検証ミドルウェア**（`core/auth.py`）の設計があるか。
   - 外部API二重キャッシュ戦略（TTLメモリ＋DB）が記載されているか。
-  - 内部監視エンドポイント（`/api/internal/health`, `/api/internal/litestream`）が定義されているか。
+  - 内部監視エンドポイント（`/api/health?deep=true`, `/api/internal/litestream`）が定義されているか。
 - **Profile B (Web SSR / フルマネージドRDB型)**:
   - 水平スケーラビリティ、完全RDBトランザクション、SSRハイドレーション配慮。
 - **Profile C (静的MPA / 超軽量ツール型)**:
@@ -75,7 +68,7 @@ description: "PHASE 3 完了ゲートにおいて基本設計書群を多角的�
 ### 合否判定基準:
 - **`PASS`**: 重大欠陥（Critical / High）が0件、かつMediumが軽微。
 - **`CONDITIONAL PASS`**: Medium以下の指摘のみで、実装フェーズ中の対応方針が明確である場合。
-- **`REJECT`**: Critical（定常コア9項目の重大欠落、生SQL前提、IAP検証漏れ、SPOF等）または High が1件以上存在。
+- **`REJECT`**: Critical（`AGENTS.md` §4.1 定常コア設計規範の重大欠落、生SQL前提、IAP検証漏れ、SPOF等）または High が1件以上存在。
 
 ---
 
@@ -90,7 +83,7 @@ description: "PHASE 3 完了ゲートにおいて基本設計書群を多角的�
 - **選定プロファイル**: Profile A / 等
 - **判定結果**: PASS / CONDITIONAL PASS / REJECT
 - **生成ファイル**: docs/plans/基本設計レビュー結果報告書.md
-- **定常コア9項目監査結果**: PASS (全9項目適合) / 要是正
+- **定常コア規範監査結果**: PASS (`AGENTS.md` §4.1 準拠) / 要是正
 - **指摘概要**:
   - Critical: X件
   - High: Y件

@@ -142,7 +142,7 @@ skeletons/profile-a/
 │   │   ├── __init__.py
 │   │   └── internal/
 │   │       ├── __init__.py
-│   │       ├── health.py           # /api/internal/health (死活・DB接続監視)
+│   │       ├── health.py           # /api/health?deep=true (死活・DB接続監視)
 │   │       └── litestream.py       # /api/internal/litestream/status (同期ラグ監視)
 │   ├── tests/
 │   │   ├── conftest.py             # テスト用DBフィクスチャ (インメモリSQLite)
@@ -832,7 +832,7 @@ flowchart TD
 
 Cloud Run の自動リカバリや、Litestream のサイレント障害（レプリケーション停止）を検知するため、専用のヘルスチェックエンドポイントを標準配備する。
 
-1. **`/api/internal/health`**:
+1. **`/api/health?deep=true`**:
    - アプリケーションプロセスの生存、および SQLite への接続性（`SELECT 1`）を同期検証。
 2. **`/api/internal/litestream/status`**:
    - WALレプリケーションの最終同期時刻、未レプリケートWALサイズ、レプリケーションエラーログの有無を検証。遅延が一定時間（例: 5分以上）発生している場合は HTTP 503 を返却。

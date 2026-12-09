@@ -1,34 +1,7 @@
 {
   "name": "system-dev-pipeline",
-  "version": "3.1.1",
-  "description": "Antigravity環境におけるAI駆動システム開発ライフサイクル全自動化プラグイン V3.1.1（Target Brief導入・architect設計書専任化・権限回避クローン禁止・Live Invariant Probe・3ステージテスト体系統合）",
-  "author": "Antigravity Workflow Automation",
-  "agents": [
-    "conductor",
-    "architect",
-    "backend-engineer",
-    "ui-designer",
-    "qa-engineer"
-  ],
-  "skills": [
-    "dev-phase1-setup",
-    "dev-phase2-requirements",
-    "dev-phase3-design",
-    "dev-review-arch",
-    "dev-phase4-env-build",
-    "dev-phase5-walkthrough",
-    "dev-review-code",
-    "dev-phase6-testing",
-    "dev-review-system",
-    "dev-phase7-release",
-    "dev-phase8-rules",
-    "dev-doc-reviewer",
-    "wiki-maintainer",
-    "wiki-proposer",
-    "wiki-compactor",
-    "dev-metrics-collector",
-    "dev-git-init",
-    "dev-git-release",
-    "dev-db-overwrite"
-  ]
+  "displayName": "System Dev Pipeline",
+  "version": "3.1.2",
+  "description": "Antigravity環境におけるAI駆動システム開発ライフサイクル全自動化プラグイン V3.1.2（Plugins 1.1.0 hooks.json・Dynamic Workflows・Orchestrator 3原則・4層SSOTスリム化）",
+  "author": "Antigravity Workflow Automation"
 }

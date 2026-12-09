@@ -2,7 +2,7 @@ import { http, HttpResponse } from 'msw';
 
 export const handlers = [
   // ヘルスチェックエンドポイントモック
-  http.get('http://127.0.0.1:54321/api/internal/health', () => {
+  http.get('http://127.0.0.1:54321/api/health', () => {
     return HttpResponse.json({ status: 'ok', mode: 'mock' });
   }),
 

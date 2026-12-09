@@ -1,0 +1,58 @@
+{
+  "single-writer-guard": {
+    "PreToolUse": [
+      {
+        "matcher": "edit_file|write_file",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "python3 ./hooks/single_writer_guard.py",
+            "timeout": 5
+          }
+        ]
+      }
+    ]
+  },
+  "scope-elevation-guard": {
+    "PreToolUse": [
+      {
+        "matcher": "edit_file|write_file",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "python3 ./hooks/scope_elevation_guard.py",
+            "timeout": 5
+          }
+        ]
+      }
+    ]
+  },
+  "cli-safety-guard": {
+    "PreToolUse": [
+      {
+        "matcher": "run_command",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "python3 ./hooks/cli_safety_guard.py",
+            "timeout": 5
+          }
+        ]
+      }
+    ]
+  },
+  "post-edit-harness-guard": {
+    "PostToolUse": [
+      {
+        "matcher": "edit_file|write_file",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "python3 ./hooks/post_edit_harness_guard.py",
+            "timeout": 5
+          }
+        ]
+      }
+    ]
+  }
+}
