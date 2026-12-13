@@ -70,7 +70,9 @@ def scaffold_revision_plan(rid: str, title: str):
 - [ ] **REV-5: 本番総合監査・成果物ビルド (System Review & Production Build)**
   - [ ] コード品質 (`dev-review-code`) CLEAN / システム総合 (`dev-review-system`) RELEASE APPROVED / 本番成果物ビルド
 - [ ] **REV-6: メトリクス・知見昇格・リリース (Metrics, Evolution & Closure)**
+  - [ ] (Profile A) Cloud Run 本番デプロイ時 --no-allow-unauthenticated --quiet 厳守 & get-iam-policy で allUsers 非付与確認
   - [ ] 定量メトリクス集計 (`metrics_collector.py --all --sync-state`) / 知見昇格 / `complete-revision` PASS
+  - [ ] GitHub push 前に `README.md` および `CHANGELOG.md` を最新バージョン・改訂内容へ更新
 
 ---
 

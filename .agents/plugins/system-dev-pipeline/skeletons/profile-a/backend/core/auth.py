@@ -30,12 +30,15 @@ def get_current_user(
         )
 
     try:
-        # Google 公開鍵による署名検証および Audience 検証
+        # Google IAP 公開鍵 (JWK) による署名検証および Audience / Issuer 検証
         payload = id_token.verify_token(
             x_goog_iap_jwt_assertion,
             requests.Request(),
-            audience=settings.IAP_AUDIENCE
+            audience=settings.IAP_AUDIENCE,
+            certs_url="https://www.gstatic.com/iap/verify/public_key-jwk",
         )
+        if payload.get("iss") != "https://cloud.google.com/iap":
+            raise ValueError(f"Unexpected IAP token issuer: {payload.get('iss')}")
         return AuthenticatedUser(
             user_id=payload["sub"],
             email=payload.get("email", "")

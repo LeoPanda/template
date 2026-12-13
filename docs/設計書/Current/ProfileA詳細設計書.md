@@ -102,7 +102,7 @@ flowchart TB
 | **マイグレーション**| Alembic | 1.13+ | DBスキーマ変更の完全自動追跡・ロールフォワード |
 | **バックエンド** | FastAPI / Python | 3.11+ / Uvicorn | 高速API、Pydantic OpenAPI自動生成、非同期I/O |
 | **設定管理** | Pydantic Settings | 2.0+ | 環境変数厳格型付け・プレースホルダー即死ガード |
-| **認可・セキュリティ**| Cloud IAP + Google Auth| JWT署名検証 | 社内/個人アカウント制限、アプリ層での二重防御 |
+| **認可・セキュリティ**| Cloud IAP + Google Auth / `PyJWT[crypto]` | JWT署名検証 (ES256/JWK) | 社内/個人アカウント制限、アプリ層での二重防御 |
 | **フロントエンド** | React | 18+ (SPA) + Vite | 高速ビルド、豊富なエコシステム |
 | **スタイリング** | Tailwind CSS | 3.4+ / 4.x | グランドデザイン規格準拠、セマンティックカラー |
 | **モック制御** | MSW (Mock Service Worker)| 2.0+ | サービスワーカーによる通信遮断、環境変数切替 |
@@ -146,7 +146,8 @@ skeletons/profile-a/
 │   │       └── litestream.py       # /api/internal/litestream/status (同期ラグ監視)
 │   ├── tests/
 │   │   ├── conftest.py             # テスト用DBフィクスチャ (インメモリSQLite)
-│   │   └── test_smoke.py           # スモークテスト・ヘルスチェック検証
+│   │   ├── test_smoke.py           # スモークテスト・ヘルスチェック検証
+│   │   └── test_auth_iap.py        # IAP JWT ES256/JWK 署名検証テスト（正常系・異常系）
 │   ├── pyproject.toml              # Ruff, mypy, pytest 設定
 │   └── requirements.txt            # バックエンド依存ライブラリ一覧
 │
@@ -578,12 +579,15 @@ def get_current_user(
         )
 
     try:
-        # Google 公開鍵による署名検証および Audience 検証
+        # Google IAP 公開鍵 (JWK) による署名検証および Audience / Issuer 検証
         payload = id_token.verify_token(
             x_goog_iap_jwt_assertion,
             requests.Request(),
-            audience=settings.IAP_AUDIENCE
+            audience=settings.IAP_AUDIENCE,
+            certs_url="https://www.gstatic.com/iap/verify/public_key-jwk",
         )
+        if payload.get("iss") != "https://cloud.google.com/iap":
+            raise ValueError(f"Unexpected IAP token issuer: {payload.get('iss')}")
         return AuthenticatedUser(
             user_id=payload["sub"],
             email=payload.get("email", "")
@@ -914,12 +918,16 @@ jobs:
 - **`backend-engineer`**:
   - 生SQL DDL禁止、Alembic マイグレーション完全適用。
   - Pydantic Settings 厳格運用、IAP JWT検証依存性（`get_current_user`）の全業務API適用。
+  - `requirements.txt` への `PyJWT[crypto]` 明記、および IAP ES256/JWK 正常系・異常系テスト（`test_auth_iap.py`）の配備必須（`[REQ-F-313-02]`）。
   - 標準コマンドシーケンス（`alembic revision --autogenerate`, `alembic upgrade head`）の遵守。
 - **`ui-designer`**:
   - 1コンポーネント最大250行制限の遵守。
   - `components/ui/` のグランドデザイン部品再利用。
   - コンポーネント内直書きモックの完全禁止、MSWハンドラーへのモック集約。
+  - `.catch(console.error)` 等による例外のサイレント握りつぶし・API失敗時の空リスト描画を禁止し、エラーバナーおよびリトライUIの実装を必須化（`[REQ-F-313-03]`）。
   - アップロード画面への `useImageCompressor` 適用。
+- **`conductor` (デプロイ規約)**:
+  - Cloud Run デプロイ時は `--no-allow-unauthenticated` を強制し、`allUsers` への `roles/run.invoker` 付与を絶対禁止とする（`cli_safety_guard.py` による物理遮断を含む多層防御、`[REQ-F-313-01]`）。
 
 ### 12.2 レビューゲート監査チェックリスト (Profile A 固有)
 
@@ -927,7 +935,7 @@ jobs:
 | :--- | :--- | :--- |
 | **PHASE 3: 基本設計 (`dev-review-arch`)** | - Cloud Run `max-instances=1` 制約の記載<br/>- Alembic マイグレーション前提の記載<br/>- IAP JWT 署名検証設計の記載<br/>- 外部APIキャッシュ設計の記載 | いずれか1つでも欠落している場合は即時 REJECT |
 | **PHASE 5.5: コード品質 (`dev-review-code`)** | - フロントエンド 250行超過ファイルの有無<br/>- コンポーネント内直書きダミーデータの有無<br/>- 生SQL DDL (`CREATE TABLE` 等) の有無<br/>- 環境変数直読み (`os.environ.get`) の有無 | 違反箇所が検出された場合は即時 REJECT |
-| **PHASE 7: システム総合 (`dev-review-system`)** | - `.env.production` の `VITE_ENABLE_MOCK=false` 確認<br/>- `DEBUG=False` 設定確認<br/>- プレースホルダー文字列の完全排除<br/>- `entrypoint.sh` 起動順序（リストア➔Alembic➔Uvicorn）の完全性 | 本番漏洩リスクまたは起動順序不備がある場合は即時 REJECT |
+| **PHASE 7: システム総合 (`dev-review-system`)** | - `.env.production` の `VITE_ENABLE_MOCK=false` 確認<br/>- `DEBUG=False` 設定確認<br/>- プレースホルダー文字列の完全排除<br/>- Cloud Run `--no-allow-unauthenticated` 強制・`allUsers` 権限排除の確認<br/>- `PyJWT[crypto]` 依存と IAP ES256/JWK 正常系・異常系テスト PASS 確認<br/>- `entrypoint.sh` 起動順序（リストア➔Alembic➔Uvicorn）の完全性 | 本番漏洩リスク、認証不備、または起動順序不備がある場合は即時 REJECT |
 
 ---
 
@@ -952,3 +960,4 @@ jobs:
 | 3.0.0 | 2026-11-10 | PLAN-V300-001 | 2段階行数制限、Contract-First MSW、Golden Fixtures、Stage 1.5/2テスト仕様策定 |
 | 3.0.1 | 2026-11-10 | PLAN-V301-001 | 本番コードモック完全排除(HG-002)、REV-4事前物理検査ゲート(REQ-F-301-03) |
 | 3.1.0 | 2026-11-13 | PLAN-V310-001 | Smart Database URL & Path Resolver、Fail-Fast Lifespan、/api/health?deep=true 標準仕様策定 (REQ-F-310-01, REQ-F-310-02) |
+| 3.1.3 | 2026-12-13 | PLAN-V313-001 | Cloud Run `--no-allow-unauthenticated` 強制・`allUsers` 禁止 (`[REQ-F-313-01]`)、`PyJWT[crypto]` 依存・IAP ES256/JWK 検証 (`certs_url` / `iss`) & `test_auth_iap.py` 必須化 (`[REQ-F-313-02]`)、FE 例外握りつぶし禁止・エラーバナー/リトライUI必須化 (`[REQ-F-313-03]`) |

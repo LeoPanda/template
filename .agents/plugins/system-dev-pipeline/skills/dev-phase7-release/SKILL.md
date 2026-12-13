@@ -43,6 +43,7 @@ description: "PHASE 7 本番リリースフェーズ。システム総合レビ�
 - `docs/plans/本番適用作業手順書.md` に従って、コンダクターが責任を持って本番環境へのビルド・デプロイを実行します（サブエージェントへのデプロイ委譲は禁止）。
 - **【重要】クラウドCLI実行時の非対話ガードレール**:
   - `gcloud` コマンド（`builds submit`, `run deploy`, `iap`, `storage`, `services proxy` 等）を実行する際は、確認プロンプト待ちによるバックグラウンド・ハングを防ぐため、**必ず `--quiet`（`-q`）フラグを付与**してください。
+  - Cloud Run デプロイ（`gcloud run deploy`）時は、`allUsers` (`roles/run.invoker`) の自動付与を防ぐため **`--allow-unauthenticated` を厳格禁止**とし、必ず **`--no-allow-unauthenticated --quiet`** を明示してください。
   - エラー原因やプロンプトが不可視化されるため、**`2>/dev/null` による標準エラー出力の破棄は厳禁**とします。
   - コマンドがバックグラウンドタスクへ移行し、ターンを終了して完了通知（Reactive Wakeup）を待つ場合は、必ず `schedule` ツール（`DurationSeconds=60`, `TimerCondition="<task-id>"`）でタイムアウト監視タイマーを設定してからターンを終了してください。
 
@@ -50,7 +51,7 @@ description: "PHASE 7 本番リリースフェーズ。システム総合レビ�
 - デプロイ後、セキュリティおよび内部監視エンドポイントを自動検証してください：
   1. 認証の `IAM` および `IAP` が双方有効化されているか（Profile A）。
   2. Context-aware アクセスポリシー画面にて `Principal` 列に対象アクセスユーザー（メールアドレス）が正しく付与されているか。
-  3. `AllUsers` アクセス権が適切に削除されているか。
+  3. `AllUsers` アクセス権が適切に削除されているか（`gcloud run services get-iam-policy <SERVICE> --region=<REGION> --format=json` で `allUsers` が 0 件であることを確認し、万一残存している場合は `gcloud run services remove-iam-policy-binding ... --member="allUsers" --role="roles/run.invoker" --quiet` で即時剥奪する）。
   4. 内部監視エンドポイント `/api/health?deep=true` および `/api/internal/litestream` への疎通確認。
   5. Litestream の初回レプリケーション完了および同期ラグの正常性確認。
 - 本番公開URLでの画面疎通テストおよび主要機能の動作検証を実施してください。

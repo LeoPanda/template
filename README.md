@@ -1,4 +1,4 @@
-# Antigravity AI-Driven System Dev Pipeline V3.1.2 🚀
+# Antigravity AI-Driven System Dev Pipeline V3.1.3 🚀
 
 Google Antigravity のマルチエージェントオーケストレーション、カスタムスキル（Skills）、およびプラグインアーキテクチャを活用し、**新規プロジェクトの環境準備から要件定義、基本設計、環境構築、感覚センサーウォークスルー、自動テスト、本番リリース、そしてマルチプロジェクト・マルチ環境を跨ぐ自己進化・改訂運用に至る全開発ライフサイクルを自律的に統制・自動化する開発基盤テンプレート**です。
 
@@ -21,12 +21,14 @@ V1.0（単一エージェント）、V2.0（Conductor ＋ 3エージェント分
 
 6. **Antigravity 新機能統合・ハーネス整合性確立・SSOT スリム化（Version 3.1.2）**:
    Agent Plugins 1.1.0（`hooks.json` 4フック: `single_writer_guard`, `scope_elevation_guard`, `cli_safety_guard`, `post_edit_harness_guard`）、Dynamic Workflows（`run_workflow` 3本＋`metrics/workflow_runs.jsonl` 統合計測）、Orchestrator (Plan-Execute) 運用3原則、Knowledge Hub 自動探索接続（`~/.gemini/config/rules/LOCAL_FEEDBACK_RULES.md`）、`AGENTS.md` 12,373B 圧縮＆`HG-012`（20KB WARN / 23.5KB BLOCK）バイト上限監査、`state_manager.py` 4分割（全スクリプト 400行以下）を統合。
+7. **Profile A セキュリティ・認証堅牢化 & REV-6 文書改訂標準化（Version 3.1.3）**:
+   実運用インシデントに基づき、① Cloud Run `allUsers` 権限付与防止の多層防御（`cli_safety_guard.py` 物理遮断・`--no-allow-unauthenticated` 強制・`dev-review-system` 監査）、② Profile A IAP JWT (ES256 / JWK) 検証 401 根治（`PyJWT[crypto]` 依存追加・`certs_url` 指定・`iss` 検証・`test_auth_iap.py`・`ui-designer` 例外握りつぶし禁止/エラーバナー指針）、③ `REV-6` GitHub push 前の `README.md` / `CHANGELOG.md` 改訂ステップ標準化を統合。
 
 各バージョンの詳細な改訂内容は [CHANGELOG.md](./CHANGELOG.md) を参照してください。
 
 ---
 
-## ✨ V3.1.2 の主な新機能と進化ポイント
+## ✨ V3.1.3 の主な新機能と進化ポイント
 
 ```mermaid
 flowchart TD
@@ -69,12 +71,12 @@ flowchart TD
         H4_4["Orchestrator 運用3原則 / Target Brief / 1サブエージェント1成果物"]
     end
 
-    H1 & H2 & H3 & H4 --> V312["AI駆動システム開発パイプライン V3.1.2"]
+    H1 & H2 & H3 & H4 --> V313["AI駆動システム開発パイプライン V3.1.3"]
 ```
 
 ---
 
-## 👥 エージェント体制と役割分担 (5大エージェント協調モデル V3.1.2)
+## 👥 エージェント体制と役割分担 (5大エージェント協調モデル V3.1.3)
 
 ```
                     ┌────────────────────────────────────────┐
@@ -120,7 +122,7 @@ flowchart TD
                          └──────────────────────────┘
 ```
 
-| ロール | 種別 / 推奨モデル | 主な担当スコープ (V3.1.2) | 権限・ガードレール (`rules/AGENTS.md §8`) |
+| ロール | 種別 / 推奨モデル | 主な担当スコープ (V3.1.3) | 権限・ガードレール (`rules/AGENTS.md §8`) |
 | :--- | :--- | :--- | :--- |
 | 👑 **Conductor** | メイン / `pro` | 全体進行管理、`state_manager.py` による状態台帳一元更新（**Single Writer 原則**）、**Target Brief 必須注入**、**Golden Fixture / RTM 検証統括**、**`verify-review-readiness`（Live Invariant Probe）実行義務**、Git・デプロイ専任実行、**`REV-4` 実機レビュー要請・改修統括・承認記録**、PHASE 8 / REV-6 知見・メトリクス統括 | 全ツール利用可能（**コード・設計書直接編集原則禁止、権限回避クローン動的定義原則禁止、1サブエージェント1成果物原則、非対話CLIフラグ強制・`schedule` タイマー保護: `INV-02`/`INV-06`**） |
 | 📐 **Architect** | サブ / `pro` | 2.5層プロファイル体系設計（Core Profile A〜E ＋ Capability Traits 選定）、要件定義書での `[REQ-Fxx]` / `[REQ-NFxx]` 採番、4大基本設計書作成、**設計書 Markdown 専任化（Golden Fixtures 契約仕様定義と相対リンク参照）**、外部API二重キャッシュ仕様設計 | `enable_write_tools: true`（**`run_command` は厳格禁止: `INV-02`**） |

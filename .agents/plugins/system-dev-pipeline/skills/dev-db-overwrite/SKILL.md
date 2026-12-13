@@ -38,7 +38,7 @@ description: "ローカルのデータベースを本番適用後のデータベ
 3. **本番用Dockerイメージのビルド & プッシュ**:
    - 本番用Dockerfileを用いて単一統合コンテナイメージをビルドし、Artifact Registryへプッシュ。
 4. **Cloud Run へのデプロイ**:
-   - 最大インスタンス数を1（`max-instances=1`）に設定し、本番Cloud Runサービスへデプロイを実行。
+   - 最大インスタンス数を1（`max-instances=1`）に設定し、**`--no-allow-unauthenticated --quiet`** を必ず明示して本番Cloud Runサービスへデプロイを実行（`--allow-unauthenticated` は `allUsers` 権限を自動付与するため厳格禁止）。
 5. **Litestream / GCS データベース同期・上書きの反映**:
    - 本番環境起動時にローカルから引き継いだデータベースが正常に初期ロードされ、新たなGenerationとしてLitestreamによる同期が開始されることを確認。
 
@@ -46,7 +46,7 @@ description: "ローカルのデータベースを本番適用後のデータベ
 1. **データ反映の確認**:
    - 本番URL経由のAPI疎通や画面表示により、ローカルデータベースの内容が本番環境に正しく上書き・反映されていることを検証してください。
 2. **セキュリティ設定の検証**:
-   - Cloud Runの認証設定（IAM / IAP）、アクセス権限（`AllUsers`の除外、許可されたPrincipalの確認）を検証・チェックリスト化してください。
+   - Cloud Runの認証設定（IAM / IAP）、アクセス権限（`gcloud run services get-iam-policy` による `AllUsers` 除外の機械検証、許可されたPrincipalの確認）を検証・チェックリスト化してください。万一 `allUsers` が残存している場合は `remove-iam-policy-binding` で即時剥奪してください。
 
 ### 5. 状態更新と完了報告
 - デプロイ結果、本番URL、データベース反映状態、セキュリティ検証結果を `python3 scripts/state_manager.py set-phase PRODUCTION_ACTIVE` 等で台帳に同期し、ユーザーへ報告してください。

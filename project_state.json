@@ -2,7 +2,7 @@
   "schema_version": "3.0.0",
   "project_metadata": {
     "project_name": "system-dev-pipeline",
-    "app_version": "3.1.2",
+    "app_version": "3.1.3",
     "deployment_profile": "Profile E",
     "capability_traits": [],
     "session_mode": "DEV_PIPELINE",
@@ -10,12 +10,12 @@
     "execution_mode": "GLOBAL_PLUGIN",
     "template_source": "~/.gemini/config/plugins/system-dev-pipeline",
     "knowledge_hub_status": "SYNCED (Immutable Core v3.0.0 + Local Overlay)",
-    "current_branch": "revision/PLAN-V312-001",
-    "updated_at": "2026-12-09T12:59:39.974287+09:00",
+    "current_branch": "revision/PLAN-V313-001",
+    "updated_at": "2026-12-13T17:06:11.120336+09:00",
     "updated_by": "conductor",
-    "md_checksum": "sha256:597aa669dfbb020adf16af628555a76d76545d0bd9677188c3f2a287bac315ad"
+    "md_checksum": "sha256:b3192a7e6328ae025835738fe795438c639e328c2bf2337b0aeb9a133a6ab92b"
   },
-  "current_status": "PRODUCTION_ACTIVE",
+  "current_status": "REV_6",
   "phases": {
     "PHASE_1": {
       "status": "IN_PROGRESS",
@@ -201,18 +201,18 @@
       "critical": 0,
       "high": 0,
       "medium": 0,
-      "low": 2,
-      "report_path": "docs/plans/コード品質レビュー及びリファクタリング提案書.md",
-      "updated_at": "2026-12-09T12:59:00.886994+09:00"
+      "low": 0,
+      "report_path": "",
+      "updated_at": "2026-12-13T17:05:45.924449+09:00"
     },
     "system_review": {
       "verdict": "RELEASE APPROVED",
       "critical": 0,
       "high": 0,
       "medium": 0,
-      "low": 1,
-      "report_path": "docs/plans/システム総合レビュー結果報告書.md",
-      "updated_at": "2026-12-09T12:59:00.989818+09:00"
+      "low": 0,
+      "report_path": "",
+      "updated_at": "2026-12-13T17:05:46.033767+09:00"
     }
   },
   "metrics_summary": {
@@ -224,10 +224,10 @@
       "evolution": 0.0,
       "governance": 18.0
     },
-    "total_tokens": 39360144,
-    "total_tool_calls": 6692,
-    "net_loc": 57131,
-    "last_collected_at": "2026-12-09T12:59:06.339567+09:00"
+    "total_tokens": 40779289,
+    "total_tool_calls": 6913,
+    "net_loc": 59289,
+    "last_collected_at": "2026-12-13T17:06:09.747096+09:00"
   },
   "revisions": {
     "current_revision_status": "IDLE",
@@ -266,6 +266,17 @@
         "started_at": "2026-12-09T12:59:06.340448+09:00",
         "completed_at": "2026-12-09T12:59:39.873792+09:00",
         "branch": "revision/PLAN-V312-001"
+      },
+      {
+        "id": "PLAN-V313-001",
+        "title": "Profile A セキュリティ・認証バグ是正（allUsers付与防止・IAP JWT検証401防止）およびREV-6リリース文書改訂標準化",
+        "version": "3.1.3",
+        "turn": "1",
+        "author": "conductor",
+        "status": "COMPLETED",
+        "started_at": "2026-12-13T17:06:09.747823+09:00",
+        "completed_at": "2026-12-13T17:06:11.119850+09:00",
+        "branch": "revision/PLAN-V313-001"
       }
     ],
     "rev_phases": {
@@ -285,7 +296,7 @@
         "title": "開発サーバー起動・ユーザー実機レビュー・改修",
         "status": "COMPLETED",
         "approved": true,
-        "approved_at": "2026-12-09T12:57:47.419625+09:00",
+        "approved_at": "2026-12-13T17:04:05.153050+09:00",
         "approver": "user"
       },
       "REV_5": {

@@ -1,6 +1,6 @@
 # 改訂履歴 (CHANGELOG)
 
-本ドキュメントは、`system-dev-pipeline` テンプレートリポジトリにおける初回リリース（`v1.0`）から現在（`v3.1.2`）までのバージョンごとの主要改訂履歴をまとめたものです。  
+本ドキュメントは、`system-dev-pipeline` テンプレートリポジトリにおける初回リリース（`v1.0`）から現在（`v3.1.3`）までのバージョンごとの主要改訂履歴をまとめたものです。  
 詳細な適合知見の系譜は [FEEDBACK_LEDGER.md](./.agents/plugins/system-dev-pipeline/FEEDBACK_LEDGER.md) を、全体アーキテクチャは [README.md](./README.md) を参照してください。
 
 ---
@@ -9,7 +9,8 @@
 
 | バージョン | リリース日 | コミット | 主要テーマ |
 | :--- | :--- | :--- | :--- |
-| **v3.1.2** | 2026-12-09 | `リリース確定` | Antigravity新機能統合（Plugins 1.1.0 & Hooks / Dynamic Workflows / Orchestrator）・ハーネス整合性確立・SSOTスリム化 |
+| **v3.1.3** | 2026-12-13 | `リリース確定` | Profile A セキュリティ・認証バグ是正（`allUsers`付与防止・IAP JWT検証401防止）およびREV-6リリース文書改訂標準化 |
+| **v3.1.2** | 2026-12-09 | `87fc3a4` | Antigravity新機能統合（Plugins 1.1.0 & Hooks / Dynamic Workflows / Orchestrator）・ハーネス整合性確立・SSOTスリム化 |
 | **v3.1.1** | 2026-11-28 | `80104e7` | Target Brief 導入・`architect` 専任化・権限回避クローン禁止（OPT-2 & OPT-3） |
 | **v3.1.0** | 2026-11-13 | `ae23698` | Live Invariant Probe・環境適応耐性（Core-Absorbed Resilience）・3 ステージ体系統合 |
 | **v3.0.1** | 2026-11-10 | `693943b` | ハーネス死角克服・SHA-256 署名証跡生成・Pre-Review Readiness Gate 新設 |
@@ -31,6 +32,18 @@
 ---
 
 ## 詳細改訂履歴
+
+### v3.1.3 (2026-12-13)
+- **Cloud Run `allUsers` 権限付与防止の多層防御 (`[REQ-F-313-01]`)**:
+  - `hooks/cli_safety_guard.py` を強化し、Cloud Run への `--allow-unauthenticated` および `allUsers` に対する `roles/run.invoker` 付与コマンドを物理遮断（`--no-allow-unauthenticated` や `remove-iam-policy-binding` は許可）。
+  - `本番適用作業手順書.md`、`dev-phase7-release/SKILL.md`、`dev-db-overwrite/SKILL.md`、`dev-review-system/SKILL.md`、`システム総合レビュー結果報告書.md.template` へ `--no-allow-unauthenticated` 強制と `allUsers` 禁止監査を統合（事前適用済みの修正を本改訂記録へ正式統合）。
+- **Profile A IAP JWT (ES256 / JWK) 検証 401 根治 & FE例外可視化 (`[REQ-F-313-02]`, `[REQ-F-313-03]`)**:
+  - `skeletons/profile-a/backend/requirements.txt` に `PyJWT[crypto]>=2.8.0` を追加し、`core/auth.py` で `certs_url="https://www.gstatic.com/iap/verify/public_key-jwk"` および `payload.get("iss") == "https://cloud.google.com/iap"` 検証を実装。
+  - `skeletons/profile-a/backend/tests/test_auth_iap.py`（ES256/JWK 署名正常系・不正 `iss` 401・ヘッダー欠如 401）を新設し、`dev-review-system/SKILL.md` 等へ監査項目を追加。
+  - `agents/ui-designer.md` に `.catch(console.error)` 等の例外握りつぶし・API失敗時の空リスト描画を禁止し、明示的なエラーバナー／リトライUIを必須化する規範を追記。
+- **REV-6 リリース文書改訂手順の標準化 & バージョン同期 (`[REQ-F-313-04]`, `[REQ-NF-313-01]`)**:
+  - `システム改訂運用基準書.md`、`scripts/state_revision.py`（`skeletons/common/scripts/` 同期）、および `skills/dev-git-release/SKILL.md` に GitHub push 前の `README.md`・`CHANGELOG.md` 改訂必須ステップを組み込み。
+  - `.env`、`plugin.json`、`PIPELINE_MANIFEST.json`、および `docs/設計書/Current/`（[ProfileA詳細設計書.md](./docs/設計書/Current/ProfileA詳細設計書.md), [レビューシステム設計書.md](./docs/設計書/Current/レビューシステム設計書.md), [エージェント設計書.md](./docs/設計書/Current/エージェント設計書.md)）を `3.1.3` へ同期し、検証テスト（`tests/test_v313_bugfixes.py`）を追加。
 
 ### v3.1.2 (2026-12-09)
 - **Agent Plugins 1.1.0 & `hooks.json` 4フック導入 (`[REQ-F-312-01]`, `[REQ-NF-312-03]`)**:

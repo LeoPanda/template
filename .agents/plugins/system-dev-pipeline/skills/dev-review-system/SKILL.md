@@ -49,10 +49,13 @@ description: "PHASE 7 本番リリース直前ゲートにおいて、本番稼�
 
 ### 第2層: システム展開プロファイル別適合監査
 - **Profile A (サーバーレス極小コストWeb型 / ゴールデンパス)**:
-  - IAP認証有効時、JWT署名検証（Google公開鍵による署名検証、aud/iss検証）が有効化されているか。
+  - IAP認証有効時、JWT署名検証（Google公開鍵 JWK `certs_url` による ES256 署名検証、aud/iss検証）が有効化されていること。
+  - `requirements.txt` に `google-auth` と併せて `PyJWT[crypto]`（または `PyJWT` + `cryptography`）が含まれていること。
+  - IAP 認証テストが「未設定・不正文字列で `401`」の異常系だけでなく、ES256 署名済み JWT ＋ JWK JSON を用いて `id_token.verify_token` 本体を実行し `200 OK`（または `AuthenticatedUser` 返却）となる正常系テストおよび不正 `iss` 拒否テストを含んでいること。
   - Litestreamレプリケーションがスーパーバイザー起動方式（`exec litestream replicate -config ... -exec "<cmd>"`）によりバックグラウンドで安全に常駐監視されているか（`litestream run` 構文の禁止）。
   - 同期監視エンドポイント（`/api/internal/litestream`）が正しく稼働しているか。
   - Cloud Run 最大インスタンス数1（`max-instances=1`）が保証され、単一ライター保護が保たれているか。
+  - `本番適用作業手順書.md` およびデプロイ設定の `gcloud run deploy` に `--allow-unauthenticated` が含まれず、`--no-allow-unauthenticated` が明示されているか（`allUsers` 付与の完全排除）。
   - SQLite WALモードおよびバッチマイグレーション（`render_as_batch=True`）の稼働保証。
 - **Profile B (Web SSR / フルマネージドRDB型)**:
   - Cloud SQL / PostgreSQL への接続プールおよびSSL暗号化接続設定。

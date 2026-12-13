@@ -9,7 +9,7 @@
 
 ## 1. 必須検証チェックリスト (Zero Tolerance)
 - [ ] 1. 本番用環境変数で `VITE_ENABLE_MOCK=false` (本番モックOFF二重防御 ＆ サイレントモックフォールバック厳格排除 Fail-Fast 監査)
-- [ ] 2. 本番環境で `DEBUG=False` かつ IAP JWT署名二重検証（`core/auth.py`）が有効化
+- [ ] 2. 本番環境で `DEBUG=False` かつ IAP JWT署名二重検証（`core/auth.py` の `certs_url` JWK/ES256・`aud`/`iss` 検証、`PyJWT[crypto]` 依存、ES256/JWK 正常系テスト）が有効化
 - [ ] 3. entrypoint.sh による起動時 Alembic マイグレーション自動実行保証
 - [ ] 4. Litestream 同期監視エンドポイント (`/internal/health`, `/internal/litestream`) 正常稼働
 - [ ] 5. 平文シークレット・未置換プレースホルダーの完全排除 (Hard Gate HG-007 PASS)
@@ -20,7 +20,7 @@
 ## 2. 環境稼働耐性評価
 - リソースフットプリント / コンテナ設定: 妥当性確認 (`restart: "no"`, 非root実行)
 - 構造化ログ・追跡性: Aware UTC / log_id バインド正常確認
-- セキュリティ・権限: IAM / IAP 認可、`AllUsers` 排除確認
+- セキュリティ・権限: IAM / IAP 認可、`--no-allow-unauthenticated` 徹底・`AllUsers` 排除確認
 
 ## 3. 最終リリース可否判定
 - **判定結果**: {{OVERALL_STATUS}}

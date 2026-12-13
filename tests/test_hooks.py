@@ -29,9 +29,9 @@ def _run_hook(script_name: str, payload: object, cwd: Path | None = None) -> tup
 
 class TestPluginAndHooks(unittest.TestCase):
     def test_req_f_312_01_plugin_json_official_schema(self):
-        """[REQ-F-312-01] plugin.json が公式スキーマ準拠 (version 3.1.2, displayName, 非公式配列除外) であること"""
+        """[REQ-F-312-01] plugin.json が公式スキーマ準拠 (SemVer version, displayName, 非公式配列除外) であること"""
         data = json.loads((PLUGIN_DIR / "plugin.json").read_text(encoding="utf-8"))
-        assert data.get("version") == "3.1.2"
+        assert isinstance(data.get("version"), str) and len(data["version"].split(".")) == 3
         assert isinstance(data.get("displayName"), str) and len(data["displayName"]) > 0
         assert "agents" not in data
         assert "skills" not in data
@@ -139,6 +139,41 @@ class TestPluginAndHooks(unittest.TestCase):
         assert code_bad == 0
         assert elapsed_bad < 5.0
         assert json.loads(out_bad) == {}
+
+    def test_req_f_312_01_cli_safety_guard_cloud_run_all_users_block_and_allow(self):
+        """[REQ-F-312-01] @test_type: negative cli_safety_guard が Cloud Run allUsers 付与を deny し、--no-allow-unauthenticated や remove-iam-policy-binding を allow すること"""
+        allow_cases = [
+            "gcloud run deploy app --region=asia-northeast1 --no-allow-unauthenticated --quiet",
+            'gcloud run services remove-iam-policy-binding app --region=asia-northeast1 --member="allUsers" --role="roles/run.invoker" --quiet',
+        ]
+        for cmd in allow_cases:
+            code, out, _, _ = _run_hook("cli_safety_guard.py", {"toolCall": {"args": {"CommandLine": cmd}}})
+            assert code == 0
+            assert json.loads(out).get("decision") == "allow", f"Expected allow for: {cmd}"
+
+        deny_cases = [
+            "gcloud run deploy app --region=asia-northeast1 --allow-unauthenticated --quiet",
+            "gcloud beta run deploy app --allow-unauthenticated",
+            'gcloud run services add-iam-policy-binding app --region=asia-northeast1 --member="allUsers" --role="roles/run.invoker"',
+        ]
+        for cmd in deny_cases:
+            code, out, _, _ = _run_hook("cli_safety_guard.py", {"toolCall": {"args": {"CommandLine": cmd}}})
+            assert code == 0
+            parsed = json.loads(out)
+            assert parsed.get("decision") == "deny", f"Expected deny for: {cmd}"
+            assert "INV-06" in parsed.get("reason", "")
+
+    def test_req_f_312_01_deploy_guide_template_forbids_allow_unauthenticated(self):
+        """[REQ-F-312-01] 本番適用作業手順書.md に --allow-unauthenticated が含まれず --no-allow-unauthenticated が含まれること"""
+        guide_path = PLUGIN_DIR / "templates" / "本番適用作業手順書.md"
+        content = guide_path.read_text(encoding="utf-8")
+        assert "--no-allow-unauthenticated" in content
+        stripped = content.replace("--no-allow-unauthenticated", "")
+        # コマンド例として --allow-unauthenticated が指定されていないこと（禁止注記除く）
+        for line in stripped.splitlines():
+            if line.lstrip().startswith("#"):
+                continue
+            assert "--allow-unauthenticated" not in line, f"Unexpected --allow-unauthenticated in: {line}"
 
 
 if __name__ == "__main__":
