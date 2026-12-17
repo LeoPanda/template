@@ -1,10 +1,67 @@
 """Dynamic Workflow: Bounded self-healing test loop (max 5 iterations per INV-08)."""
+from datetime import datetime, timezone
+import json
 from pathlib import Path
-import sys
+import subprocess
 import time
 
-sys.path.insert(0, str(Path(__file__).resolve().parent))
-from _metrics_helper import get_git_changed_files, now_utc_iso, record_workflow_run, verify_allowed_paths  # noqa: E402
+
+def _now_utc_iso() -> str:
+    return datetime.now(timezone.utc).isoformat(timespec="seconds")
+
+
+def _workspace_root() -> Path:
+    ws = globals().get("WORKSPACES") or ()
+    return Path(ws[0]) if ws else Path.cwd()
+
+
+def get_git_changed_files() -> list[str]:
+    try:
+        out = subprocess.check_output(
+            ["git", "status", "--porcelain", "--untracked-files=all"],
+            cwd=str(_workspace_root()),
+            text=True,
+        )
+    except subprocess.SubprocessError:
+        return []
+    paths: list[str] = []
+    for line in out.splitlines():
+        if len(line) >= 4:
+            p = line[3:].strip().strip('"')
+            if " -> " in p:
+                p = p.split(" -> ", 1)[1].strip('"')
+            if p:
+                paths.append(p.replace("\\", "/"))
+    return paths
+
+
+def verify_allowed_paths(changed_paths: list[str], forbidden_prefixes: tuple[str, ...] = ()) -> list[str]:
+    violations: list[str] = []
+    for raw in changed_paths:
+        norm = raw.replace("\\", "/").lstrip("./")
+        if forbidden_prefixes and any(norm.startswith(p) for p in forbidden_prefixes):
+            violations.append(norm)
+    return violations
+
+
+def record_workflow_run(workflow_name: str, started_at: str, duration_sec: float, agents: list, status: str, extra=None) -> Path:
+    out_file = _workspace_root() / "metrics" / "workflow_runs.jsonl"
+    out_file.parent.mkdir(parents=True, exist_ok=True)
+    record = {
+        "schema_version": "1.0.0",
+        "workflow_name": workflow_name,
+        "started_at": started_at,
+        "ended_at": _now_utc_iso(),
+        "duration_sec": round(float(duration_sec), 3),
+        "agents": agents,
+        "status": status,
+    }
+    if extra:
+        record["extra"] = extra
+    with out_file.open("a", encoding="utf-8") as f:
+        f.write(json.dumps(record, ensure_ascii=False) + "\n")
+    return out_file
+
 
 HEAL_SCHEMA = {
     "type": "object",
@@ -19,7 +76,7 @@ FORBIDDEN_QA_PREFIXES = ("backend/", "frontend/", "src/", "src-tauri/")
 
 
 async def main(wf_args: dict) -> dict:
-    started_at = now_utc_iso()
+    started_at = _now_utc_iso()
     t0 = time.monotonic()
     max_iters = min(int(wf_args.get("max_iterations", 5)), 5)
     test_cmd = wf_args.get("test_command", "pytest")
@@ -32,6 +89,7 @@ async def main(wf_args: dict) -> dict:
         role="QA Self-Healer",
         type_name="qa-engineer",
         workspace="inherit",
+        model=wf_args.get("model", "pro"),
     )
     history = []
     final_status = "MAX_LOOPS_REACHED"

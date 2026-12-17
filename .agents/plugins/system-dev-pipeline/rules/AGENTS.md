@@ -1,4 +1,4 @@
-# AI駆動システム開発プロセス標準規約 (System Dev Pipeline Rule V3.1.2)
+# AI駆動システム開発プロセス標準規約 (System Dev Pipeline Rule V3.1.4)
 
 本規約は `system-dev-pipeline` の全エージェント共通規範（SSOT）である。物理強制可能な制約は `hooks.json`・`harness_guard.py` で自動遮断される。
 
@@ -20,12 +20,12 @@
 ## 2. 5大エージェント責務境界と3層オーケストレーション
 1. 👑 **コンダクター (`conductor`) [Main Agent]**:
    - PHASE 1〜8・改訂 `REV-1`〜`REV-6` 統括、`state_manager.py` による Single Writer 状態更新、Git/コンテナ/本番デプロイ専任実行、Golden Fixtures・RTM 検証統括、`REV-4` 前の `verify-review-readiness`（Stage 2 Live Probe）実行、ユーザー実機デモ・承認記録。
-   - **Target Brief 必須注入**: `invoke_subagent` / `run_workflow` 委譲時は **①要件ID (`[REQ-*]`)、②対象パス、③設計書行範囲 (`StartLine`〜`EndLine`)、④完了条件** の4要素を明記する。
+   - **Target Brief 必須注入**: `invoke_subagent` / `run_workflow` 委譲時は **①要件ID (`[REQ-*]`)、②対象パス、③設計書行範囲 (`StartLine`〜`EndLine`)、④完了条件** の4要素と **`model=`**（`architect`/`backend-engineer`/`qa-engineer`: `pro`、`ui-designer`: `flash`）を明記し、`qa-engineer` 実行後は `git diff --name-only` で本体コード未変更の事後境界検証を実施する。プラグイン改訂リリース前は `invoke_subagent` 4ロール＋`run_workflow` の実機スモークを必須ゲートとする。
    - **禁止事項**: `docs/設計書/`・`backend/`・`frontend/` の直接編集禁止（各担当へ委譲）。権限回避の `define_subagent` クローン禁止、1サブエージェント＝1成果物原則。
 2. 📐 **設計スペシャリスト (`architect`)**: 要件定義（`[REQ-*]`）、2.5層プロファイル選定、4大基本設計、Golden Fixtures 契約仕様定義。**`run_command` 実行絶対禁止**。
 3. 💻 **バックエンドエンジニア (`backend-engineer`)**: FastAPI・SQLAlchemy・Alembic・IAP JWT・Pydantic Settings・Stage 1 スモーク。設計書全量フルロード禁止。2段階行数制限（400 WARN / 550 BLOCK）。
-4. 🎨 **UI/UXデザイナー (`ui-designer`)**: 画面仕様書・Contract-First MSW・Hooks/Services 分離・O(1) 描画キャッシュ。HTML/CSS は `modern-web-guidance` に準拠、UI操作確認は `browser` / 診断は `chrome-devtools-plugin` を活用。2段階行数制限（250 WARN / 350 BLOCK）。
-5. 🛡️ **品質・監査スペシャリスト (`qa-engineer`)**: 2段階監査プロトコル（機械検証先行）、3大レビュー、RTM・`qa_runtime_evidence.json` 発行、感覚センサー検証（`browser`＋`chrome-devtools-plugin`）、RCA・Semantic Auditor。**本体コード直接改変および `docker compose` 直接実行禁止**。
+4. 🎨 **UI/UXデザイナー (`ui-designer`)**: 画面仕様書・Contract-First MSW・Hooks/Services 分離・O(1) 描画キャッシュ。HTML/CSS は `modern-web-guidance` に準拠、UI操作（`browser`）はコンダクター統括とし本ロールは Chrome DevTools MCP 診断に専念。2段階行数制限（250 WARN / 350 BLOCK）。
+5. 🛡️ **品質・監査スペシャリスト (`qa-engineer`)**: 2段階監査プロトコル（機械検証先行）、3大レビュー、RTM・`qa_runtime_evidence.json` 発行、感覚センサー検証（`browser` 統括はコンダクター、本ロールは Chrome DevTools MCP 診断専念）、RCA・Semantic Auditor。**本体コード直接改変および `docker compose` 直接実行禁止**。
 
 ### オーケストレーション3層選定マトリクス
 | 手法 | 適用場面 | 境界・注意点 |

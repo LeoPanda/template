@@ -2,7 +2,7 @@
   "schema_version": "3.0.0",
   "project_metadata": {
     "project_name": "system-dev-pipeline",
-    "app_version": "3.1.3",
+    "app_version": "3.1.4",
     "deployment_profile": "Profile E",
     "capability_traits": [],
     "session_mode": "DEV_PIPELINE",
@@ -10,10 +10,10 @@
     "execution_mode": "GLOBAL_PLUGIN",
     "template_source": "~/.gemini/config/plugins/system-dev-pipeline",
     "knowledge_hub_status": "SYNCED (Immutable Core v3.0.0 + Local Overlay)",
-    "current_branch": "revision/PLAN-V313-001",
-    "updated_at": "2026-12-13T17:06:11.120336+09:00",
+    "current_branch": "revision/PLAN-V314-001",
+    "updated_at": "2026-12-17T17:12:55.169839+09:00",
     "updated_by": "conductor",
-    "md_checksum": "sha256:b3192a7e6328ae025835738fe795438c639e328c2bf2337b0aeb9a133a6ab92b"
+    "md_checksum": "sha256:2d84fbcb810b9c043d2ae282cacac49da481509c1913eca3f1d0a63c32854efe"
   },
   "current_status": "REV_6",
   "phases": {
@@ -203,7 +203,7 @@
       "medium": 0,
       "low": 0,
       "report_path": "",
-      "updated_at": "2026-12-13T17:05:45.924449+09:00"
+      "updated_at": "2026-12-17T17:12:24.420991+09:00"
     },
     "system_review": {
       "verdict": "RELEASE APPROVED",
@@ -212,22 +212,22 @@
       "medium": 0,
       "low": 0,
       "report_path": "",
-      "updated_at": "2026-12-13T17:05:46.033767+09:00"
+      "updated_at": "2026-12-17T17:12:24.520664+09:00"
     }
   },
   "metrics_summary": {
-    "total_score": 66.7,
+    "total_score": 66.5,
     "grade": "C (改善推奨 / Needs Improvement)",
     "category_scores": {
-      "resource": 13.84,
+      "resource": 13.69,
       "quality": 34.86,
       "evolution": 0.0,
       "governance": 18.0
     },
-    "total_tokens": 40779289,
-    "total_tool_calls": 6913,
-    "net_loc": 59289,
-    "last_collected_at": "2026-12-13T17:06:09.747096+09:00"
+    "total_tokens": 42643290,
+    "total_tool_calls": 7197,
+    "net_loc": 60164,
+    "last_collected_at": "2026-12-17T17:12:55.065039+09:00"
   },
   "revisions": {
     "current_revision_status": "IDLE",
@@ -277,6 +277,17 @@
         "started_at": "2026-12-13T17:06:09.747823+09:00",
         "completed_at": "2026-12-13T17:06:11.119850+09:00",
         "branch": "revision/PLAN-V313-001"
+      },
+      {
+        "id": "PLAN-V314-001",
+        "title": "サブエージェントツール未バインド修正・wf_parallel_build成果物消失バグ是正およびスモークゲート標準化",
+        "version": "3.1.4",
+        "turn": "1",
+        "author": "conductor",
+        "status": "COMPLETED",
+        "started_at": "2026-12-17T17:12:55.065950+09:00",
+        "completed_at": "2026-12-17T17:12:55.169072+09:00",
+        "branch": "revision/PLAN-V314-001"
       }
     ],
     "rev_phases": {
@@ -296,7 +307,7 @@
         "title": "開発サーバー起動・ユーザー実機レビュー・改修",
         "status": "COMPLETED",
         "approved": true,
-        "approved_at": "2026-12-13T17:04:05.153050+09:00",
+        "approved_at": "2026-12-17T17:10:13.696413+09:00",
         "approver": "user"
       },
       "REV_5": {

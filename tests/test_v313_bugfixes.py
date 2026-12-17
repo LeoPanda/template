@@ -77,15 +77,22 @@ class TestV313Bugfixes(unittest.TestCase):
         self.assertIn("README.md` および `CHANGELOG.md", state_rev)
 
     def test_req_nf_313_01_version_sync_and_skeleton_parity(self):
-        """[REQ-NF-313-01] .env / plugin.json / PIPELINE_MANIFEST.json の 3.1.3 統一、state_revision.py 完全同期、AGENTS.md 15KB 以下を検証する"""
+        """[REQ-NF-313-01] .env / plugin.json / PIPELINE_MANIFEST.json のバージョン一致 (>=3.1.3)、state_revision.py 完全同期、AGENTS.md 15KB 以下を検証する"""
         env_text = (ROOT / ".env").read_text(encoding="utf-8")
-        self.assertIn("APP_VERSION=3.1.3", env_text)
+        app_ver = ""
+        for line in env_text.splitlines():
+            if line.startswith("APP_VERSION="):
+                app_ver = line.split("=", 1)[1].strip()
+                break
+        self.assertTrue(app_ver, "APP_VERSION not found in .env")
+        ver_tuple = tuple(int(p) for p in app_ver.split("."))
+        self.assertGreaterEqual(ver_tuple, (3, 1, 3))
 
         plugin_json = json.loads((PLUGIN_DIR / "plugin.json").read_text(encoding="utf-8"))
-        self.assertEqual(plugin_json["version"], "3.1.3")
+        self.assertEqual(plugin_json["version"], app_ver)
 
         manifest_json = json.loads((PLUGIN_DIR / "PIPELINE_MANIFEST.json").read_text(encoding="utf-8"))
-        self.assertEqual(manifest_json["version"], "3.1.3")
+        self.assertEqual(manifest_json["version"], app_ver)
 
         main_rev = (PLUGIN_DIR / "scripts" / "state_revision.py").read_text(encoding="utf-8")
         skel_rev = (PLUGIN_DIR / "skeletons" / "common" / "scripts" / "state_revision.py").read_text(encoding="utf-8")

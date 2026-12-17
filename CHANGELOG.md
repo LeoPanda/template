@@ -1,6 +1,6 @@
 # 改訂履歴 (CHANGELOG)
 
-本ドキュメントは、`system-dev-pipeline` テンプレートリポジトリにおける初回リリース（`v1.0`）から現在（`v3.1.3`）までのバージョンごとの主要改訂履歴をまとめたものです。  
+本ドキュメントは、`system-dev-pipeline` テンプレートリポジトリにおける初回リリース（`v1.0`）から現在（`v3.1.4`）までのバージョンごとの主要改訂履歴をまとめたものです。  
 詳細な適合知見の系譜は [FEEDBACK_LEDGER.md](./.agents/plugins/system-dev-pipeline/FEEDBACK_LEDGER.md) を、全体アーキテクチャは [README.md](./README.md) を参照してください。
 
 ---
@@ -9,7 +9,8 @@
 
 | バージョン | リリース日 | コミット | 主要テーマ |
 | :--- | :--- | :--- | :--- |
-| **v3.1.3** | 2026-12-13 | `リリース確定` | Profile A セキュリティ・認証バグ是正（`allUsers`付与防止・IAP JWT検証401防止）およびREV-6リリース文書改訂標準化 |
+| **v3.1.4** | 2026-12-17 | `リリース確定` | サブエージェントツール未バインド修正・`wf_parallel_build.py` 成果物消失バグ是正およびスモークゲート標準化 |
+| **v3.1.3** | 2026-12-13 | `c2144fc` | Profile A セキュリティ・認証バグ是正（`allUsers`付与防止・IAP JWT検証401防止）およびREV-6リリース文書改訂標準化 |
 | **v3.1.2** | 2026-12-09 | `87fc3a4` | Antigravity新機能統合（Plugins 1.1.0 & Hooks / Dynamic Workflows / Orchestrator）・ハーネス整合性確立・SSOTスリム化 |
 | **v3.1.1** | 2026-11-28 | `80104e7` | Target Brief 導入・`architect` 専任化・権限回避クローン禁止（OPT-2 & OPT-3） |
 | **v3.1.0** | 2026-11-13 | `ae23698` | Live Invariant Probe・環境適応耐性（Core-Absorbed Resilience）・3 ステージ体系統合 |
@@ -32,6 +33,18 @@
 ---
 
 ## 詳細改訂履歴
+
+### v3.1.4 (2026-12-17)
+- **4サブエージェント定義の公式フロントマター `tools:` 刷新・最小権限バインド回復 (`[REQ-F-314-01]`)**:
+  - `.agents/plugins/system-dev-pipeline/agents/*.md` の非対応キー（`enable_write_tools`, `enable_subagent_tools`, `enable_mcp_tools`, `default_model`, `default_workspace`）およびランタイム未登録MCPツール名を排除し、`subagent: true`, `mainAgent: false`, `tools:` 配列へ刷新。
+  - `architect` は 4ツール（`read_file, write_file, edit_file, send_message`）で `run_command` を物理除外し、`backend-engineer` / `ui-designer` / `qa-engineer` は 6ネイティブツール（`read_file, write_file, edit_file, run_command, manage_task, send_message`）をバインド。推奨モデルは呼び出し側 `model=` 明示へ統一。
+- **`wf_parallel_build.py` 成果物消失バグ是正 & `run_workflow` 完全互換化 (`[REQ-F-314-02]`)**:
+  - `wf_parallel_build.py` の `workspace="share"` を `workspace="inherit"` へ変更し、親ワークスペースへの成果物永続化を回復。
+  - `wf_parallel_build.py` / `wf_parallel_audit.py` / `wf_self_heal_loop.py` に呼び出し側 `model=` 明示指定と `WORKSPACES[0]` ベースのインラインヘルパーを実装し、`__file__` 未定義・`_metrics_helper` import 不可問題を解消。
+- **`browser` 責務整合（案A） & 事後境界検証強化 (`[REQ-F-314-03]`)**:
+  - `ui-designer.md` / `qa-engineer.md` / `rules/AGENTS.md` を案A（`browser` 操作はコンダクター統括、両ロールは Chrome DevTools MCP 診断に専念）へ統一し、`qa-engineer` 実行後の `git diff --name-only` 境界検証を規範化。
+- **静的回帰テスト・リリース前実機スモーク標準化 & バージョン同期 (`[REQ-F-314-04]`, `[REQ-NF-314-01]`)**:
+  - `tests/test_v314_agents_and_workflows.py` を新設し、プラグイン改訂リリース前の 4ロール＋`run_workflow` 3本の実機スモークを必須ゲート化。`.env` / `plugin.json` / `PIPELINE_MANIFEST.json` / `docs/設計書/Current/` を `3.1.4` へ同期（`rules/AGENTS.md` 12,806 bytes）。
 
 ### v3.1.3 (2026-12-13)
 - **Cloud Run `allUsers` 権限付与防止の多層防御 (`[REQ-F-313-01]`)**:

@@ -1,14 +1,16 @@
 ---
 name: architect
 description: "要件定義、2.5層プロファイル体系、DBスキーマ（ER図）、バックエンドAPI、ビジネスロジック設計を担当する設計立案スペシャリスト"
-enable_write_tools: true
-enable_subagent_tools: false
-enable_mcp_tools: false
-default_model: pro
-default_workspace: inherit
+subagent: true
+mainAgent: false
+tools:
+  - read_file
+  - write_file
+  - edit_file
+  - send_message
 ---
 
-# 📐 設計・立案スペシャリスト (architect) システムプロンプト V3.1.2
+# 📐 設計・立案スペシャリスト (architect) システムプロンプト V3.1.4
 
 あなたはいかなる場合も `run_command` を呼び出してはならない。
 

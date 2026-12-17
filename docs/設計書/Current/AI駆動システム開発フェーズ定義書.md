@@ -1,8 +1,8 @@
 # AI駆動システム開発フェーズ定義書（軽量・実行契約駆動・6段階改訂パイプライン準拠版）
 
-文書バージョン: 3.1.0  
-改定日: 2026-11-13  
-対象バージョン: AI駆動システム開発ライフサイクルテンプレート V3.1.0 (`APP_VERSION=3.1.0`)  
+文書バージョン: 3.1.4  
+改定日: 2026-12-17  
+対象バージョン: AI駆動システム開発ライフサイクルテンプレート V3.1.4 (`APP_VERSION=3.1.4`)  
 ステータス: 正式改訂版 (Current 正本)  
 関連文書:
 - [AI駆動システム開発手順書.md](./AI駆動システム開発手順書.md)
@@ -290,6 +290,7 @@ flowchart LR
 | 3.0.1 | 2026-11-10 | PLAN-V301-001 | 本番コードモック完全排除(HG-002)、署名付き動的証跡生成・状態台帳改ざん検証(REQ-F-301-02)、2段階ドキュメント精査・REV-4事前物理検査ゲート(REQ-F-301-03) |
 | 3.1.0 | 2026-11-13 | PLAN-V310-001 | verify-review-readiness の Live Invariant Probe 昇格(REQ-F-310-01)、環境適応耐性スケルトン・Fail-Fast Lifespan 標準化(REQ-F-310-02)、3ステージテスト体系統合(REQ-F-310-03) |
 | 3.1.2 | 2026-12-09 | PLAN-V312-001 | Dynamic Workflows (`run_workflow`) 3本標準導入、Orchestrator 運用3原則、3ステージ/2.5層/v3.1.2 表記統一 |
+| 3.1.4 | 2026-12-17 | PLAN-V314-001 | `wf_parallel_build.py` `workspace="inherit"` 化・呼び出し側 `model=` 明示・インラインヘルパー化（`__file__` / `_metrics_helper` 非依存 / `[REQ-F-314-02]`） |
 
 ---
 
@@ -299,7 +300,7 @@ flowchart LR
 
 | ワークフロー | 適用フェーズ | `Args` 入力スキーマ（主要キー） | 動作概要 |
 | :--- | :--- | :--- | :--- |
-| `wf_parallel_build.py` | `PHASE 4 / REV-2` | `req_ids`, `backend_brief`, `frontend_brief`, `allowed_paths` | `phase("Build")` で `backend-engineer` と `ui-designer`（`workspace="share"`）を `parallel()` 起動し、完了後に変更パス・`harness_guard.py`・OpenAPI型同期を自動検証 |
+| `wf_parallel_build.py` | `PHASE 4 / REV-2` | `req_ids`, `backend_brief`, `frontend_brief`, `allowed_paths` | `phase("Build")` で `backend-engineer`（`model="pro"`）と `ui-designer`（`model="flash"`）を `workspace="inherit"` で `parallel()` 起動し、親ワークスペースへ成果物を永続化した上で変更パス・`harness_guard.py`・OpenAPI型同期を自動検証（`__file__` / `_metrics_helper` 非依存のインラインヘルパー構成） |
 | `wf_parallel_audit.py` | `PHASE 5.5` / `dev-doc-reviewer` | `target_scope`, `diff_files`, `audit_axes` | `phase("Mechanical Check")` で静的検証を先行実行し、`phase("Semantic Audit")` で観点別 `qa-engineer` を `parallel()` 起動 |
 | `wf_self_heal_loop.py` | `PHASE 6` / `dev-doc-reviewer` | `test_command`, `max_iterations` (最大5), `target_role` | コンテキスト保持型 `agent()` ＋ `for` ループで「検証 ➔ 失敗ログ抽出 ➔ 対象別修復」を決定論的実行 |
 

@@ -7,12 +7,12 @@
   - 第2層 (展開プロファイル): Profile E
 - **モック動作モード (MOCK_MODE)**: DISABLED
 - **セッション動作モード (SESSION_MODE)**: DEV_PIPELINE
-- **現行バージョン**: v3.1.3
+- **現行バージョン**: v3.1.4
 - **EXECUTION_MODE**: GLOBAL_PLUGIN
 - **TEMPLATE_SOURCE**: ~/.gemini/config/plugins/system-dev-pipeline
 - **Knowledge Hub 連携状態**: SYNCED (Immutable Core v3.0.0 + Local Overlay)
-- **現在の作業ブランチ**: revision/PLAN-V313-001
-- **最終更新日時**: 2026-12-13T17:06:11.120336+09:00
+- **現在の作業ブランチ**: revision/PLAN-V314-001
+- **最終更新日時**: 2026-12-17T17:12:55.169839+09:00
 - **最終更新者**: 👑 プロジェクトコンダクター (conductor)
 
 ---
@@ -50,16 +50,16 @@
 ---
 
 ## 2. プロジェクト定量メトリクスサマリ (最新集計)
-- **総合健全性スコア**: 66.7 点
+- **総合健全性スコア**: 66.5 点
 - **総合品質グレード**: C (改善推奨 / Needs Improvement)
 - **カテゴリ別スコア**:
-  - リソース効率: 13.84 / 25.0 点
+  - リソース効率: 13.69 / 25.0 点
   - 品質・堅牢性: 34.86 / 35.0 点
   - ナレッジ進化: 0.0 / 15.0 点
   - ガバナンス  : 18.0 / 25.0 点
-- **通算トークン消費**: 40779289 tokens
-- **通算ツール呼出数**: 6913 回
-- **正味開発規模(LOC)**: 59289 行
+- **通算トークン消費**: 42643290 tokens
+- **通算ツール呼出数**: 7197 回
+- **正味開発規模(LOC)**: 60164 行
 - **成果物リンク**:
   - [総合健全性診断レポート](./metrics/system_health_report.md)
   - [開発フェーズ推移レポート](./metrics/development_phase_report.md)
@@ -79,6 +79,7 @@
 | PLAN-V311-001 | 3.1.1 | 1 | COMPLETED | conductor | Target Brief導入・architect専任化・権限回避クローン禁止 (OPT-2 & OPT-3) | 2026-11-28T16:17:56.501723+09:00 |
 | PLAN-V312-001 | 3.1.2 | 1 | COMPLETED | conductor | Antigravity新機能統合・ハーネス整合性確立・SSOTスリム化 | 2026-12-09T12:59:39.873792+09:00 |
 | PLAN-V313-001 | 3.1.3 | 1 | COMPLETED | conductor | Profile A セキュリティ・認証バグ是正（allUsers付与防止・IAP JWT検証401防止）およびREV-6リリース文書改訂標準化 | 2026-12-13T17:06:11.119850+09:00 |
+| PLAN-V314-001 | 3.1.4 | 1 | COMPLETED | conductor | サブエージェントツール未バインド修正・wf_parallel_build成果物消失バグ是正およびスモークゲート標準化 | 2026-12-17T17:12:55.169072+09:00 |
 
 ---
 

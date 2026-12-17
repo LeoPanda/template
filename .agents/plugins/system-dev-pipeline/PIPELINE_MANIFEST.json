@@ -1,8 +1,8 @@
 {
   "pipeline_name": "system-dev-pipeline",
-  "version": "3.1.3",
-  "released_at": "2026-12-13T17:00:00+09:00",
-  "invariants_version": "3.1.3",
+  "version": "3.1.4",
+  "released_at": "2026-12-17T17:00:00+09:00",
+  "invariants_version": "3.1.4",
   "absorbed_patterns": [
     {
       "pattern_id": "PAT-SYS-001",

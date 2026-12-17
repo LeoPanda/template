@@ -1,10 +1,37 @@
 """Dynamic Workflow: Parallel BE/FE build (run_workflow) with Fail-Fast JSON schema & approval gate stop."""
+from datetime import datetime, timezone
+import json
 from pathlib import Path
-import sys
 import time
 
-sys.path.insert(0, str(Path(__file__).resolve().parent))
-from _metrics_helper import now_utc_iso, record_workflow_run  # noqa: E402
+
+def _now_utc_iso() -> str:
+    return datetime.now(timezone.utc).isoformat(timespec="seconds")
+
+
+def _workspace_root() -> Path:
+    ws = globals().get("WORKSPACES") or ()
+    return Path(ws[0]) if ws else Path.cwd()
+
+
+def record_workflow_run(workflow_name: str, started_at: str, duration_sec: float, agents: list, status: str, extra=None) -> Path:
+    out_file = _workspace_root() / "metrics" / "workflow_runs.jsonl"
+    out_file.parent.mkdir(parents=True, exist_ok=True)
+    record = {
+        "schema_version": "1.0.0",
+        "workflow_name": workflow_name,
+        "started_at": started_at,
+        "ended_at": _now_utc_iso(),
+        "duration_sec": round(float(duration_sec), 3),
+        "agents": agents,
+        "status": status,
+    }
+    if extra:
+        record["extra"] = extra
+    with out_file.open("a", encoding="utf-8") as f:
+        f.write(json.dumps(record, ensure_ascii=False) + "\n")
+    return out_file
+
 
 WORKER_SCHEMA = {
     "type": "object",
@@ -20,11 +47,11 @@ WORKER_SCHEMA = {
 
 
 async def main(wf_args: dict) -> dict:
-    started_at = now_utc_iso()
+    started_at = _now_utc_iso()
     t0 = time.monotonic()
     targets = wf_args.get("targets") or [
-        {"type_name": "backend-engineer", "role": "Backend Builder", "brief": wf_args.get("backend_brief", "")},
-        {"type_name": "ui-designer", "role": "Frontend Builder", "brief": wf_args.get("frontend_brief", "")},
+        {"type_name": "backend-engineer", "role": "Backend Builder", "model": "pro", "brief": wf_args.get("backend_brief", "")},
+        {"type_name": "ui-designer", "role": "Frontend Builder", "model": "flash", "brief": wf_args.get("frontend_brief", "")},
     ]
     tasks = [t for t in targets if t.get("brief")]
     phase("Parallel Build (BE/FE)")
@@ -38,7 +65,8 @@ async def main(wf_args: dict) -> dict:
             schema=WORKER_SCHEMA,
             role=t.get("role", t["type_name"]),
             type_name=t["type_name"],
-            workspace="share",
+            workspace="inherit",
+            model=t.get("model", "flash" if t["type_name"] == "ui-designer" else "pro"),
         ),
     )
     overall = "ERROR" if any(r.get("status") == "error" for r in results) else "OK"
